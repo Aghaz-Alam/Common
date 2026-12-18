@@ -1,0 +1,5 @@
+/*
+Trees
+A tree is a hierarchical data structure consisting of nodes connected through edges. 
+A binary tree allows each node to have at most two children.
+*/

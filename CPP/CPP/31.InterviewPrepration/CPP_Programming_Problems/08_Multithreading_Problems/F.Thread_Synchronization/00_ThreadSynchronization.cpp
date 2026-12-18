@@ -1,0 +1,8 @@
+/*
+Thread Synchronization
+Thread synchronization coordinates multiple threads so that shared operations 
+happen safely and in the required order.
+
+This section covers additional synchronization techniques beyond ordinary mutex 
+locking and condition variables.
+*/
