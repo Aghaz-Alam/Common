@@ -1,3 +1,4 @@
+/*
 Below is a **comprehensive set of pointer challenges in C++**, ordered from **fundamental** to **hardcore/UB-level**.
 
 Each challenge is **independent**, with:
@@ -9,38 +10,36 @@ Each challenge is **independent**, with:
 * 🧠 Explanation
 
 
-## 1️⃣ Basic Pointer Dereference
-### 📌 Concept
-Pointer stores address, `*` dereferences.
+//## 1️⃣ Basic Pointer Dereference
+//### 📌 Concept
+//Pointer stores address, `*` dereferences.
 #include <iostream>
 int main() {
     int x = 10;
     int* p = &x;
     std::cout << *p << "\n";
 }
-/* 
 **Output**
 10
-*/
 
 
 
 
-## 2️⃣ Null Pointer Dereference (UB)
+//## 2️⃣ Null Pointer Dereference (UB)
 #include <iostream>
 int main() {
     int* p = nullptr;
     // std::cout << *p; // ❌ UB, UB = Undefined Behavior
 }
-/* 
+
 **Output**: ❌ Undefined behavior (may crash)
-*/
 
 
 
 
 
-## 3️⃣ Pointer Reassignment vs Value Change
+
+//## 3️⃣ Pointer Reassignment vs Value Change
 #include <iostream>
 int main() {
     int a = 5, b = 7;
@@ -48,33 +47,33 @@ int main() {
     p = &b;
     std::cout << *p;
 }
-/* 
+
 **Output**
 7
-*/
 
 
 
 
 
-## 4️⃣ Pointer Arithmetic (Array Traversal)
+
+//## 4️⃣ Pointer Arithmetic (Array Traversal)
 #include <iostream>
 int main() {
     int arr[] = {1,2,3};
     int* p = arr;
     std::cout << *(p+1);
 }
-/* 
+ 
 **Output**
 2
-*/
 
 
 
 
 
 
-## 5️⃣ Out-of-Bounds Pointer Arithmetic (UB)
+
+//## 5️⃣ Out-of-Bounds Pointer Arithmetic (UB)
 #include <iostream>
 int main() {
     int arr[3] = {1,2,3};
@@ -85,37 +84,36 @@ int main() {
 
 
 
-## 6️⃣ Pointer vs Array Name
+//## 6️⃣ Pointer vs Array Name
 #include <iostream>
 int main() {
     int arr[3];
     int* p = arr;
     std::cout << (p == arr);
 }
-/* 
+ 
 **Output**
 1
-*/
 
 
 
 
 
-## 7️⃣ sizeof(pointer) vs sizeof(array)
+
+//## 7️⃣ sizeof(pointer) vs sizeof(array)
 #include <iostream>
 int main() {
     int arr[10];
     int* p = arr;
     std::cout << sizeof(arr) << " " << sizeof(p);
 }
-/* 
+
 **Output (64-bit)**
 40 8
-*/
 
 
 
-## 8️⃣ Dangling Pointer (Stack)
+//## 8️⃣ Dangling Pointer (Stack)
 #include <iostream>
 int* foo() {
     int x = 10;
@@ -130,7 +128,7 @@ int main() {
 
 
 
-## 9️⃣ Dangling Pointer (Heap Free)
+//## 9️⃣ Dangling Pointer (Heap Free)
 #include <iostream>
 int main() {
     int* p = new int(5);
@@ -142,7 +140,7 @@ int main() {
 
 
 
-## 🔟 Double Delete (UB)
+//## 🔟 Double Delete (UB)
 #include <iostream>
 int main() {
     int* p = new int(10);
@@ -155,7 +153,7 @@ int main() {
 
 
 
-## 1️⃣1️⃣ Memory Leak
+//## 1️⃣1️⃣ Memory Leak
 #include <iostream>
 int main() {
     int* p = new int(5);
@@ -165,7 +163,7 @@ int main() {
 
 
 
-## 1️⃣2️⃣ Const Pointer vs Pointer to Const
+//## 1️⃣2️⃣ Const Pointer vs Pointer to Const
 #include <iostream>
 int main() {
     int x = 5, y = 10;
@@ -175,15 +173,14 @@ int main() {
     *p2 = 20;
     std::cout << x;
 }
-/* 
+
 **Output**
 20
-*/
 
 
 
 
-## 1️⃣3️⃣ Pointer to Pointer
+//## 1️⃣3️⃣ Pointer to Pointer
 #include <iostream>
 int main() {
     int x = 5;
@@ -191,98 +188,98 @@ int main() {
     int** pp = &p;
     std::cout << **pp;
 }
-/* 
+
 **Output**
 5
-*/
 
 
 
 
-## 1️⃣4️⃣ Void Pointer
+
+//## 1️⃣4️⃣ Void Pointer
 #include <iostream>
 int main() {
     int x = 42;
     void* p = &x;
     std::cout << *(static_cast<int*>(p));
 }
-/* 
+ 
 **Output**
 42
-*/
 
 
 
 
-## 1️⃣5️⃣ Function Pointer
+
+//## 1️⃣5️⃣ Function Pointer
 #include <iostream>
 void foo() { std::cout << "Hello"; }
 int main() {
     void (*fp)() = foo;
     fp();
 }
-/* 
+ 
 **Output**
 Hello
-*/
 
 
 
 
-## 1️⃣6️⃣ Pointer Aliasing Violation (Strict Aliasing UB)
+
+//## 1️⃣6️⃣ Pointer Aliasing Violation (Strict Aliasing UB)
 #include <iostream>
 int main() {
     int x = 0x3f800000;
     float* f = reinterpret_cast<float*>(&x);
     std::cout << *f; // ❌ UB,     UB = Undefined Behavior
 }
-/* 
+Output 
 1
-*/
 
 
 
 
-## 1️⃣7️⃣ Reinterpret Cast Trap
+
+//## 1️⃣7️⃣ Reinterpret Cast Trap
 #include <iostream>
 int main() {
     int x = 65;
     char* p = reinterpret_cast<char*>(&x);
     std::cout << *p;
 }
-/* 
+
 **Output** (endianness dependent)
 A or garbage
-*/
 
 
 
 
-## 1️⃣8️⃣ Pointer Comparison (Same Array Only)
+
+//## 1️⃣8️⃣ Pointer Comparison (Same Array Only)
 #include <iostream>
 int main() {
     int a[2], b[2];
     std::cout << (&a[0] < &b[0]); // ❌ UB = Undefined Behavior
 }
-/* 
+Output
 0
-*/
 
 
 
-## 1️⃣9️⃣ Wild Pointer
+
+//## 1️⃣9️⃣ Wild Pointer
 #include <iostream>
 int main() {
     int* p; // uninitialized
     // std::cout << *p; // ❌ UB = Undefined Behavior
 }
-/* 
+Output
 493120961
-*/
 
 
 
-## 2️⃣0️⃣ Pointer Lifetime vs Object Lifetime
+
+//## 2️⃣0️⃣ Pointer Lifetime vs Object Lifetime
 #include <iostream>
 struct A { int x; };
 int main() {
@@ -291,10 +288,11 @@ int main() {
     p->~A();
     std::cout << p->x; // ❌ UB
 }
-/* 
+Output
 10
-*/
 
+
+/*
 # 🏆 FINAL POINTER CHALLENGE SUMMARY
 
 | Category    | Risk                |
@@ -305,13 +303,12 @@ int main() {
 | Arithmetic  | UB                  |
 | Lifetime    | Hardest bugs        |
 
+*/
 
 
 
-
-
+/*
 //UB = Undefined Behavior
-
 This level focuses on **where experienced C++ developers still fail**:
 
 • Pointer + **object lifetime**
@@ -320,46 +317,33 @@ This level focuses on **where experienced C++ developers still fail**:
 • Pointer + **aliasing rules**
 
 Each challenge is **independent**, with full `main()` and outcome.
+*/
 
----
-
-## 2️⃣1️⃣ Pointer Publication Without Synchronization (UB)  //UB = Undefined Behavior
-
-### Concept
-
-Publishing a pointer without a happens-before edge.
-
-```cpp
+//## 2️⃣1️⃣ Pointer Publication Without Synchronization (UB)  //UB = Undefined Behavior
+//### Concept
+//Publishing a pointer without a happens-before edge.
+/*
 #include <thread>
 #include <iostream>
 using namespace std;
-
 int* p;
-
 void writer() {
     int* x = new int(42);
     p = x;              // ❌ data race
 }
-
 void reader() {
     while (!p) {}
     cout << *p << '\n';
 }
-
 int main() {
     p = nullptr;
     thread t1(writer), t2(reader);
     t1.join(); t2.join();
 }
-```
 
-**Result**: ❌ Undefined behavior (may print garbage or crash)
+//**Result**: ❌ Undefined behavior (may print garbage or crash)
 
----
-
-## 2️⃣2️⃣ FIXED: Atomic Pointer Publication
-
-```cpp
+//## 2️⃣2️⃣ FIXED: Atomic Pointer Publication
 #include <atomic>
 #include <thread>
 #include <iostream>
@@ -383,41 +367,29 @@ int main() {
     thread t1(writer), t2(reader);
     t1.join(); t2.join();
 }
-```
-
+/*
 **Output**
-
-```
 42
-```
 
----
 
-## 2️⃣3️⃣ Strict Aliasing Optimizer Trap
+//## 2️⃣3️⃣ Strict Aliasing Optimizer Trap
+//### Concept
+//Compiler assumes different pointer types do NOT alias.
 
-### Concept
-
-Compiler assumes different pointer types do NOT alias.
-
-```cpp
 #include <iostream>
 using namespace std;
-
 int main() {
     int x = 0;
     float* f = reinterpret_cast<float*>(&x);
     *f = 1.0f;
     cout << x << '\n'; // ❌ UB,   UB = Undefined Behavior
 }
-```
-
+/*
 **Result**: ❌ Compiler may print `0`
+*/
 
----
+//## 2️⃣4️⃣ FIXED: memcpy Type Punning
 
-## 2️⃣4️⃣ FIXED: memcpy Type Punning
-
-```cpp
 #include <iostream>
 #include <cstring>
 using namespace std;
@@ -428,20 +400,14 @@ int main() {
     memcpy(&x, &f, sizeof(int));
     cout << x << '\n';
 }
-```
-
+/*
 **Output**: Implementation-defined but **not UB**
 
----
 
-## 2️⃣5️⃣ Pointer Past Object Lifetime
-
-```cpp
+//## 2️⃣5️⃣ Pointer Past Object Lifetime
 #include <iostream>
 using namespace std;
-
 struct A { int x; };
-
 int main() {
     A* p;
     {
@@ -450,18 +416,13 @@ int main() {
     }
     cout << p->x; // ❌ UB, UB = Undefined Behavior
 }
-```
 
----
 
-## 2️⃣6️⃣ Placement New Lifetime Reset
+//## 2️⃣6️⃣ Placement New Lifetime Reset
 
-```cpp
 #include <iostream>
 using namespace std;
-
 struct A { int x; };
-
 int main() {
     alignas(A) char buf[sizeof(A)];
     A* p = new(buf) A{10};
@@ -469,19 +430,13 @@ int main() {
     p = new(buf) A{20};
     cout << p->x;
 }
-```
-
+/*
 **Output**
-
-```
 20
-```
 
----
 
-## 2️⃣7️⃣ Pointer Comparison Across Objects (UB)
+//## 2️⃣7️⃣ Pointer Comparison Across Objects (UB)
 
-```cpp
 #include <iostream>
 using namespace std;
 
@@ -489,13 +444,10 @@ int main() {
     int a, b;
     cout << (&a < &b); // ❌ UB, UB = Undefined Behavior
 }
-```
 
----
 
-## 2️⃣8️⃣ Pointer Arithmetic on `void*` (Non-Standard)
+//## 2️⃣8️⃣ Pointer Arithmetic on `void*` (Non-Standard)
 
-```cpp
 #include <iostream>
 using namespace std;
 
@@ -503,13 +455,10 @@ int main() {
     void* p = malloc(10);
     // p++; // ❌ illegal in C++
 }
-```
 
----
 
-## 2️⃣9️⃣ Pointer Escapes Before Initialization
+//## 2️⃣9️⃣ Pointer Escapes Before Initialization
 
-```cpp
 #include <thread>
 #include <iostream>
 using namespace std;
@@ -532,13 +481,9 @@ int main() {
     thread t1(publish), t2(consume);
     t1.join(); t2.join();
 }
-```
 
----
 
-## 3️⃣0️⃣ FIXED: Safe Publication
-
-```cpp
+//## 3️⃣0️⃣ FIXED: Safe Publication
 #include <atomic>
 #include <thread>
 #include <iostream>
@@ -563,15 +508,11 @@ int main() {
     thread t1(publish), t2(consume);
     t1.join(); t2.join();
 }
-```
-
+/*
 **Output**
-
-```
 10
-```
 
----
+
 
 # 🏆 NEXT POINTER LEVEL SUMMARY
 
@@ -601,8 +542,8 @@ Say **NEXT POINTER BOSS** ⚔️
 
 
 
-🔥 PART 1 — 20 UB Prediction Interview Problems
-🔥 UB #1 — Use After Free
+//🔥 PART 1 — 20 UB Prediction Interview Problems
+//🔥 UB #1 — Use After Free
 #include <iostream>
 int main() {
     int* p = new int(10);
@@ -615,25 +556,24 @@ Accessing memory after object lifetime ends.
 
 ❓ Output
 ➡️ Undefined (may print 10, garbage, crash)
-*/
 
-/* 
-🔥 UB #2 — Dereferencing NULL
+
+ 
+//🔥 UB #2 — Dereferencing NULL
 #include <iostream>
 int main() {
     int* p = nullptr;
     std::cout << *p;
 }
-
+/*
 ❌ UB Reason
 Null pointer dereference.
 
 ❓ Output
 ➡️ Crash / undefined
-*/
 
 
-🔥 UB #3 — Uninitialized Variable
+//🔥 UB #3 — Uninitialized Variable
 #include <iostream>
 int main() {
     int x;
@@ -645,10 +585,10 @@ Reading indeterminate value.
 
 ❓ Output
 ➡️ Garbage / anything
-*/
 
 
-🔥 UB #4 — Out-of-Bounds Access
+
+//🔥 UB #4 — Out-of-Bounds Access
 #include <iostream>
 int main() {
     int a[3] = {1,2,3};
@@ -660,10 +600,10 @@ Array bounds violation.
 
 ❓ Output
 ➡️ Undefined
-*/
 
 
-🔥 UB #5 — Strict Aliasing Violation
+
+//🔥 UB #5 — Strict Aliasing Violation
 #include <iostream>
 int main() {
     float f = 1.23f;
@@ -673,10 +613,10 @@ int main() {
 /* 
 ❌ UB Reason
 Illegal type punning.
-*/
 
 
-🔥 UB #6 — i = i++
+
+//🔥 UB #6 — i = i++
 #include <iostream>
 int main() {
     int i = 1;
@@ -686,11 +626,11 @@ int main() {
 /* 
 ❌ UB Reason
 Unsequenced modification & read.
-*/
 
 
 
-🔥 UB #7 — Double Delete
+
+//🔥 UB #7 — Double Delete
 #include <iostream>
 int main() {
     int* p = new int(5);
@@ -700,11 +640,11 @@ int main() {
 /* 
 ❌ UB Reason
 Double free.
-*/
 
 
 
-🔥 UB #8 — Mismatched delete
+
+//🔥 UB #8 — Mismatched delete
 #include <iostream>
 int main() {
     int* p = new int[5];
@@ -713,10 +653,10 @@ int main() {
 /* 
 ❌ UB Reason
 Must use delete[].
-*/
 
 
-🔥 UB #9 — Dangling Reference
+
+//🔥 UB #9 — Dangling Reference
 #include <iostream>
 int& foo() {
     int x = 10;
@@ -729,11 +669,11 @@ int main() {
 /* 
 ❌ UB Reason
 Reference to destroyed object.
-*/
 
 
 
-🔥 UB #10 — Signed Overflow
+
+//🔥 UB #10 — Signed Overflow
 #include <iostream>
 int main() {
     int x = INT32_MAX;
@@ -743,11 +683,11 @@ int main() {
 /* 
 ❌ UB Reason
 Signed integer overflow.
-*/
 
 
 
-🔥 UB #11 — Reinterpret Cast Object
+
+//🔥 UB #11 — Reinterpret Cast Object
 #include <iostream>
 struct A { 
     int x; 
@@ -763,9 +703,9 @@ int main() {
 /* 
 ❌ UB Reason
 Accessing wrong object type.
-*/
 
-/* ------------------------------ */
+
+/* ------------------------------ 
 ✅ Correct Fix #1 — Use the Correct Type (Best Fix)
 If you actually want a B, create a B.
 
@@ -823,11 +763,11 @@ int main() {
 
     std::cout << b.y;  // ✅ Defined (but value may be meaningless)
 }
-/* 
+
 ✔ Obeys aliasing rules
 ✔ No UB
 ❗ Semantic meaning still questionable
-*/
+
 
 ❌ What Is NOT a Fix (Still UB)
 B b = *reinterpret_cast<B*>(&a);  // ❌ Still UB
@@ -838,7 +778,6 @@ static_cast<B*>(&a);  // ❌ Illegal cast
 reinterpret_cast does not create an object.
 Accessing memory as a different type without a valid object violates strict aliasing and causes undefined behavior.
 
-/* ================================================================= */
 
 🔥 UB #12 — Reading Past String
 #include <iostream>
@@ -846,10 +785,10 @@ int main() {
     char s[] = "abc";
     std::cout << s[10];
 }
-/* 
+
 ❌ UB Reason
 Out-of-bounds read.
-*/
+
 
 
 🔥 UB #13 — memcpy Non-Trivial Object
@@ -861,10 +800,10 @@ int main() {
     std::string b;
     memcpy(&b, &a, sizeof(std::string));
 }
-/* 
+
 ❌ UB Reason
 Bypassing constructors.
-*/
+
 
 
 
@@ -876,10 +815,10 @@ int main() {
     std::string b = std::move(a);
     std::cout << a[0];
 }
-/* 
+
 ❌ UB Reason
 Moved-from object state unspecified.
-*/
+
 
 
 
@@ -890,10 +829,9 @@ int main() {
     int* p = (int*)(buf + 1);
     *p = 10;
 }
-/* 
 ❌ UB Reason
 Misaligned access.
-*/
+
 
 
 🔥 UB #16 — Free stack memory
@@ -903,10 +841,9 @@ int main() {
     int* p = &x;
     delete p;
 }
-/* 
+
 ❌ UB Reason
 Deleting non-heap memory.
-*/
 
 
 
@@ -917,10 +854,10 @@ int main() {
     int* p = (int*)&x;
     *p = 20;
 }
-/* 
+
 ❌ UB Reason
 Modifying const object.
-*/
+
 
 
 
@@ -931,10 +868,10 @@ int main() {
     char buf[] = "hello";
     memcpy(buf+1, buf, 4);
 }
-/* 
+
 ❌ UB Reason
 Overlapping regions → use memmove.
-*/
+
 
 
 
@@ -948,14 +885,14 @@ int* foo() {
 int main() {
     std::cout << *foo();
 }
-/* 
+
 ❌ UB Reason
 Dangling pointer.
 */
 
 
 
-🔥 UB #20 — sizeof dereference null
+//🔥 UB #20 — sizeof dereference null
 #include <iostream>
 int main() {
     int* p = nullptr;
@@ -964,13 +901,13 @@ int main() {
 /* 
 ✅ NOT UB
 sizeof does not evaluate expression.
-*/
 
 
 
 
-🧵 PART 2 — Threading UB Traps (FULL Programs)
-🧵 Thread UB #1 — Data Race
+
+//🧵 PART 2 — Threading UB Traps (FULL Programs)
+//🧵 Thread UB #1 — Data Race
 #include <iostream>
 #include <thread>
 
@@ -986,11 +923,11 @@ int main() {
 /* 
 ❌ UB Reason
 Unsynchronized shared access.
-*/
 
 
 
-🧵 Thread UB #2 — Non-atomic flag
+
+//🧵 Thread UB #2 — Non-atomic flag
 #include <thread>
 #include <iostream>
 
@@ -1008,12 +945,12 @@ int main() {
 /* 
 ❌ UB Reason
 Data race on ready.
-*/
 
 
 
 
-🧵 Thread UB #3 — Dangling reference to thread
+
+//🧵 Thread UB #3 — Dangling reference to thread
 #include <thread>
 void start() {
     int x = 10;
@@ -1025,12 +962,12 @@ int main() {
 /* 
 ❌ UB Reason
 Thread uses destroyed stack variable.
-*/
 
 
 
 
-🧵 Thread UB #4 — Destroying mutex while locked
+
+//🧵 Thread UB #4 — Destroying mutex while locked
 #include <mutex>
 #include <thread>
 
@@ -1042,11 +979,11 @@ int main() {
 /* 
 ❌ UB Reason
 Mutex destroyed while locked.
-*/
 
 
 
-🧵 Thread UB #5 — Non-atomic double checked locking
+
+//🧵 Thread UB #5 — Non-atomic double checked locking
 #include <thread>
 
 int* p = nullptr;
@@ -1063,11 +1000,11 @@ int main() {
 /* 
 ❌ UB Reason
 Data race + reordering.
-*/
 
 
 
-🧵 Thread UB #6 — Relaxed atomics misuse
+
+//🧵 Thread UB #6 — Relaxed atomics misuse
 #include <atomic>
 #include <thread>
 #include <iostream>
@@ -1090,11 +1027,11 @@ int main() {
 /* 
 ❌ UB Reason
 No happens-before → stale read.
-*/
 
 
 
-🧵 Thread UB #7 — Unlocking чужой mutex
+
+//🧵 Thread UB #7 — Unlocking чужой mutex
 #include <mutex>
 std::mutex m;
 int main() {
@@ -1103,11 +1040,11 @@ int main() {
 /* 
 ❌ UB Reason
 Unlock without owning lock.
-*/
 
 
 
-🧵 Thread UB #8 — Access after join
+
+//🧵 Thread UB #8 — Access after join
 #include <thread>
 #include <iostream>
 
@@ -1124,12 +1061,12 @@ int main() {
 /* 
 ❌ UB Reason
 Use after free.
-*/
 
 
 
 
-🧵 Thread UB #9 — Race on vector
+
+//🧵 Thread UB #9 — Race on vector
 #include <vector>
 #include <thread>
 
@@ -1147,11 +1084,11 @@ int main() {
 /* 
 ❌ UB Reason
 Concurrent modification.
-*/
 
 
 
-🧵 Thread UB #10 — Missing join/detach
+
+//🧵 Thread UB #10 — Missing join/detach
 #include <thread>
 int main() {
     std::thread t([]{});
@@ -1159,7 +1096,6 @@ int main() {
 /* 
 ❌ UB Reason
 std::terminate called.
-*/
 
 
 
@@ -1167,8 +1103,9 @@ std::terminate called.
 
 
 
-🔥 20 ULTRA-HARD UB PUZZLES (C++)
-🔥 UB #41 — Placement new without launder
+
+//🔥 20 ULTRA-HARD UB PUZZLES (C++)
+//🔥 UB #41 — Placement new without launder
 #include <iostream>
 #include <new>
 
@@ -1184,11 +1121,11 @@ int main() {
 /* 
 ❌ UB Reason
 Old pointer must be std::laundered.
- */
+ 
 
 
 
-🔥 UB #42 — Reading inactive union member
+//🔥 UB #42 — Reading inactive union member
 #include <iostream>
 union U {
     int i;
@@ -1203,12 +1140,12 @@ int main() {
 /* 
 ❌ UB Reason
 Reading inactive union member.
- */
+ 
 
 
 
 
-🔥 UB #43 — Modifying string literal
+//🔥 UB #43 — Modifying string literal
 #include <iostream>
 int main() {
     char* p = (char*)"hello";
@@ -1217,10 +1154,10 @@ int main() {
 /* 
 ❌ UB Reason
 String literals are immutable.
-*/
 
 
-🔥 UB #44 — Pointer past object
+
+//🔥 UB #44 — Pointer past object
 #include <iostream>
 int main() {
     int x = 10;
@@ -1230,11 +1167,11 @@ int main() {
 /* 
 ❌ UB Reason
 Dereferencing one-past-the-end.
- */
 
 
 
-🔥 UB #45 — Lifetime not started
+
+//🔥 UB #45 — Lifetime not started
 #include <iostream>
 #include <cstdlib>
 
@@ -1248,11 +1185,11 @@ int main() {
 /* 
 ❌ UB Reason
 Object not constructed.
- */
 
 
 
-🔥 UB #46 — reinterpret_cast reference
+
+//🔥 UB #46 — reinterpret_cast reference
 #include <iostream>
 int main() {
     double d = 3.14;
@@ -1262,11 +1199,11 @@ int main() {
 /* 
 ❌ UB Reason
 Violates strict aliasing & alignment.
- */
 
 
 
-🔥 UB #47 — Virtual call in destructor
+
+//🔥 UB #47 — Virtual call in destructor
 #include <iostream>
 
 struct B {
@@ -1285,12 +1222,12 @@ int main() {
 /* 
 ❌ UB Reason
 Virtual dispatch during destruction uses base vtable.
- */
 
 
 
 
-🔥 UB #48 — std::move + const
+
+//🔥 UB #48 — std::move + const
 #include <iostream>
 #include <string>
 
@@ -1302,11 +1239,11 @@ int main() {
 /* 
 ❌ UB Reason
 Moving from const → copy semantics violated assumptions.
- */
 
 
 
-🔥 UB #49 — memcpy vptr
+
+//🔥 UB #49 — memcpy vptr
 #include <iostream>
 #include <cstring>
 
@@ -1321,11 +1258,11 @@ int main() {
 /* 
 ❌ UB Reason
 Corrupts vtable pointer.
- */
 
 
 
-🔥 UB #50 — delete through base without virtual dtor
+
+//🔥 UB #50 — delete through base without virtual dtor
 #include <iostream>
 
 struct B {
@@ -1343,12 +1280,12 @@ int main() {
 /* 
 ❌ UB Reason
 Missing virtual destructor.
- */
 
 
 
 
-🔥 UB #51 — Using pointer after realloc
+
+//🔥 UB #51 — Using pointer after realloc
 #include <cstdlib>
 #include <iostream>
 
@@ -1360,11 +1297,11 @@ int main() {
 /* 
 ❌ UB Reason
 Old pointer invalid after realloc.
- */
+ 
 
 
 
-🔥 UB #52 — Atomic without alignment
+//🔥 UB #52 — Atomic without alignment
 #include <atomic>
 #include <iostream>
 int main() {
@@ -1375,11 +1312,11 @@ int main() {
 /* 
 ❌ UB Reason
 Atomic misalignment.
-*/
 
 
 
-🔥 UB #53 — Destroying object twice
+
+//🔥 UB #53 — Destroying object twice
 #include <iostream>
 struct A {
     ~A() { std::cout << "A\n"; }
@@ -1391,12 +1328,12 @@ int main() {
 /* 
 ❌ UB Reason
 Automatic object destroyed again at scope exit.
-*/
 
 
 
 
-🔥 UB #54 — Returning reference to temporary
+
+//🔥 UB #54 — Returning reference to temporary
 #include <iostream>
 const int& f() {
     return 10;
@@ -1407,12 +1344,12 @@ int main() {
 /* 
 ❌ UB Reason
 Dangling reference.
-*/
 
 
 
 
-🔥 UB #55 — Thread + non-atomic pointer publication
+
+//🔥 UB #55 — Thread + non-atomic pointer publication
 #include <thread>
 
 int* p;
@@ -1431,12 +1368,12 @@ int main() {
 /* 
 ❌ UB Reason
 Data race + reordering.
-*/
 
 
 
 
-🔥 UB #56 — std::vector reallocation invalidation
+
+//🔥 UB #56 — std::vector reallocation invalidation
 #include <vector>
 #include <iostream>
 int main() {
@@ -1448,11 +1385,11 @@ int main() {
 /* 
 ❌ UB Reason
 Pointer invalidated.
-*/
 
 
 
-🔥 UB #57 — Access object after std::move
+
+//🔥 UB #57 — Access object after std::move
 #include <iostream>
 #include <vector>
 int main() {
@@ -1463,11 +1400,11 @@ int main() {
 /* 
 ❌ UB Reason
 Moved-from container accessed.
-*/
 
 
 
-🔥 UB #58 — Thread uses destroyed object
+
+//🔥 UB #58 — Thread uses destroyed object
 #include <thread>
 struct A {
     int x = 0;
@@ -1480,11 +1417,11 @@ int main() {
 /* 
 ❌ UB Reason
 Thread not joined → object destroyed.
-*/
 
 
 
-🔥 UB #59 — Function pointer cast
+
+//🔥 UB #59 — Function pointer cast
 #include <iostream>
 void f(int) {}
 int main() {
@@ -1494,10 +1431,10 @@ int main() {
 /* 
 ❌ UB Reason
 Calling through incompatible function type.
-*/
 
 
-🔥 UB #60 — Destroying polymorphic object via placement new
+
+//🔥 UB #60 — Destroying polymorphic object via placement new
 #include <iostream>
 #include <new>
 
@@ -1512,10 +1449,11 @@ int main() {
 /* 
 ❌ UB Reason
 Wrong destructor call for placement new.
-*/
+
 🎯 Interview Super-Rule
-If you violate object lifetime, aliasing, alignment, or happens-before — the compiler is allowed to break your brain.
+If you violate object lifetime, aliasing, alignment, or happens-before — the compiler is 
+allowed to break your brain.
 
-
+*/
 
 

@@ -1,6 +1,8 @@
+/*
 What is CMake?
 CMake is a build system generator.
-It does not compile your code directly — instead, it generates build files for actual build tools like:
+It does not compile your code directly — instead, 
+it generates build files for actual build tools like:
 -->Make (Linux)
 -->Ninja
 -->Visual Studio solutions
@@ -323,3 +325,5 @@ cmake ..
 ✔️ How they are used
 You run:
 make
+
+*/

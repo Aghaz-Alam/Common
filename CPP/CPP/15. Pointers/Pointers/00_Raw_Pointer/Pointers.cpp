@@ -1,3 +1,4 @@
+/*
 Pointersadvanced pointer concepts in C++11 through C++20, with examples and expected output. I’ll cover:
 Basic pointers
 Pointer arithmetic
@@ -41,7 +42,7 @@ New value of a: 20
 */
 
 
-
+/*
 2️⃣ Pointer Arithmetic
 #include <iostream>
 using namespace std;
@@ -65,6 +66,7 @@ Fourth element: 40
 */
 
 
+/*
 3️⃣ Pointers and Arrays
 #include <iostream>
 using namespace std;
@@ -89,7 +91,7 @@ Element 4: 5
 */
 
 
-
+/*
 4️⃣ Pointers to Functions
 #include <iostream>
 using namespace std;
@@ -118,7 +120,7 @@ Sum: 15
 */
 
 
-
+/*
 5️⃣ Pointers to Pointers
 #include <iostream>
 using namespace std;
@@ -141,7 +143,7 @@ Value via ptr: 50
 Value via pptr: 50
 */
 
-
+/*
 6️⃣ Smart Pointers: unique_ptr (C++11)
 #include <iostream>
 #include <memory>
@@ -165,7 +167,7 @@ Value: 100
 Value via ptr2: 100
 */
 
-
+/*
 7️⃣ Smart Pointers: shared_ptr & weak_ptr (C++11)
 #include <iostream>
 #include <memory>
@@ -194,7 +196,7 @@ Use count after sp1.reset(): 1
 */
 
 
-
+/*
 8️⃣ Advanced: std::to_address (C++20)
 C++20 introduced std::to_address for pointers and fancy pointers (like iterators).
 
@@ -216,7 +218,7 @@ Value via to_address: 500
 */
 
 
-
+/*
 1️⃣ Basic Pointer
 #include <iostream>
 using namespace std;
@@ -244,7 +246,7 @@ New value of a: 20
 */
 
 
-
+/*
 2️⃣ Pointer Arithmetic
 #include <iostream>
 using namespace std;
@@ -268,7 +270,7 @@ Second element: 20
 Fourth element: 40
 */
 
-
+/*
 3️⃣ Pointers and Arrays
 #include <iostream>
 using namespace std;
@@ -291,7 +293,7 @@ Element 3: 4
 Element 4: 5
 */
 
-
+/*
 4️⃣ Pointer to Pointer
 #include <iostream>
 using namespace std;
@@ -313,7 +315,7 @@ Value via ptr: 50
 Value via pptr: 50
 */
 
-
+/*
 5️⃣ Pointers to Functions
 #include <iostream>
 using namespace std;
@@ -338,7 +340,7 @@ Hello from function!
 Sum: 15
 */
 
-
+/*
 6️⃣ nullptr Usage (C++11)
 #include <iostream>
 using namespace std;
@@ -354,7 +356,7 @@ Output:
 Pointer is null
 */
 
-
+/*
 7️⃣ Smart Pointer: unique_ptr (C++11)
 #include <iostream>
 #include <memory>
@@ -374,7 +376,7 @@ Value: 100
 Value via ptr2: 100
 */
 
-
+/*
 8️⃣ Smart Pointer: shared_ptr & weak_ptr (C++11)
 #include <iostream>
 #include <memory>
@@ -402,7 +404,7 @@ wp expired? No
 Use count after sp1.reset(): 1
 */
 
-
+/*
 9️⃣ Custom Deleter with unique_ptr (C++11)
 #include <iostream>
 #include <memory>
@@ -418,7 +420,7 @@ Output:
 Deleting 300
 */
 
-
+/*
 🔟 Pointer and Lambda Capture
 #include <iostream>
 using namespace std;
@@ -436,7 +438,7 @@ Output:
 Value of a after lambda: 10
 */
 
-
+/*
 1️⃣1️⃣ std::addressof (C++11)
 #include <iostream>
 #include <memory>
@@ -454,7 +456,7 @@ Output:
 Address of x: 0x7ffee3bff5ac
 */
 
-
+/*
 1️⃣2️⃣ Const Pointers
 #include <iostream>
 using namespace std;
@@ -477,7 +479,7 @@ Output:
 *p1: 10, *p2: 6
 */
 
-
+/*
 1️⃣3️⃣ Pointer to Class Members
 #include <iostream>
 using namespace std;
@@ -497,7 +499,7 @@ Output:
 Value of x via pointer to member: 42
 */
 
-
+/*
 1️⃣4️⃣ std::to_address (C++20)
 #include <iostream>
 #include <memory>
@@ -516,7 +518,7 @@ Output:
 Value via to_address: 500
 */
 
-
+/*
 1️⃣5️⃣ Pointers with Ranges/Iterators (C++20)
 #include <iostream>
 #include <vector>
@@ -534,7 +536,7 @@ Output:
 1 2 3
 */
 
-
+/*
 1️⃣6️⃣ std::span (C++20)
 #include <iostream>
 #include <span>
@@ -555,7 +557,7 @@ Output:
 */
 
 
-
+/*
 | **Concept**                        | **Description**                               | **C++ Version** | **Example Code**                                                                                      | **Output** |
 | ---------------------------------- | --------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------- | ---------- |
 | **Basic Pointer**                  | Pointer stores address of a variable          | C++11+          | `cpp\nint a=10;\nint* ptr=&a;\ncout<<*ptr;\n`                                                         | 10         |
@@ -576,3 +578,4 @@ Output:
 | **std::to_address**                | Get address from fancy pointer                | C++20           | `cpp\nint x=100;\nint* p=&x;\ncout<<*to_address(p);\n`                                                | 100        |
 | **Pointer and Ranges/Views**       | Access via iterators (C++20)                  | C++20           | `cpp\nvector<int> v{1,2,3};\nfor(auto p=v.begin();p!=v.end();++p) cout<<*p<<' ';\n`                   | 1 2 3      |
 | **std::span**                      | Lightweight view over array/pointer           | C++20           | `cpp\nint arr[]={1,2,3};\nspan<int> s(arr);\nfor(auto x:s) cout<<x<<' ';\n`                           | 1 2 3      |
+*/
