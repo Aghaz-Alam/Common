@@ -1,0 +1,965 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Adaptive AUTOSAR Interview Guide</title><style>
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif; font-size: 10.2pt;
+       line-height: 1.45; color: #1d2430; }
+h1 { page-break-before: always; font-size: 21pt; color: #fff; background: #0b3d66;
+     padding: 12px 16px; border-radius: 6px; margin: 0 0 14px 0; }
+h2 { font-size: 14.5pt; color: #0b3d66; border-bottom: 2px solid #0b3d66;
+     padding-bottom: 3px; margin: 20px 0 8px 0; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #fff; background: #2f6fa3; padding: 5px 9px; border-radius: 4px;
+     margin: 16px 0 6px 0; page-break-after: avoid; }
+h4 { font-size: 10.4pt; color: #0b3d66; margin: 10px 0 4px 0; page-break-after: avoid; }
+p { margin: 4px 0 7px 0; }
+ul, ol { margin: 3px 0 8px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+code { font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 8.9pt;
+       background: #eef2f7; padding: 0 3px; border-radius: 3px; color: #8a1538; }
+pre { background: #1e2530; color: #e6edf3; padding: 8px 10px; border-radius: 5px;
+      font-size: 8.4pt; line-height: 1.35; white-space: pre-wrap; word-break: break-word;
+      page-break-inside: avoid; margin: 5px 0 9px 0; border-left: 4px solid #4aa3df; }
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+pre.bad { border-left-color: #e5534b; }
+pre.good { border-left-color: #3fb950; }
+pre.out { background: #f6f8fa; color: #1d2430; border: 1px solid #d0d7de; border-left: 4px solid #8c959f; }
+.label { display: inline-block; font-size: 8pt; font-weight: bold; padding: 1px 7px;
+         border-radius: 3px; margin: 6px 0 0 0; color: #fff; }
+.label.bad { background: #e5534b; } .label.good { background: #2da44e; }
+.label.out { background: #6e7781; } .label.code { background: #4aa3df; }
+blockquote { margin: 7px 0; padding: 6px 10px; background: #fff8e1; border-left: 4px solid #f0a500;
+             border-radius: 4px; page-break-inside: avoid; }
+blockquote p { margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px 0; font-size: 9.2pt;
+        page-break-inside: avoid; }
+th { background: #0b3d66; color: #fff; text-align: left; padding: 4px 6px; }
+td { border: 1px solid #d0d7de; padding: 4px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f8fa; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center;
+         text-align: center; background: linear-gradient(160deg, #0b3d66 0%, #2f6fa3 100%);
+         color: #fff; border-radius: 10px; padding: 30px; }
+.cover .t1 { font-size: 30pt; font-weight: bold; margin-bottom: 10px; }
+.cover .t2 { font-size: 15pt; margin-bottom: 30px; opacity: .95; }
+.cover .t3 { font-size: 11pt; opacity: .9; line-height: 1.7; }
+.toc { page-break-before: always; }
+.toc h2 { margin-top: 0; }
+.toc a { color: #1d2430; text-decoration: none; }
+.toc .l1 { font-weight: bold; margin-top: 8px; color: #0b3d66; }
+.toc .l2 { margin-left: 18px; font-size: 9.4pt; }
+</style></head><body>
+<div class="cover">
+  <div class="t1">Adaptive AUTOSAR<br>Triage &amp; Debugging</div>
+  <div class="t2">Interview Questions &amp; Answers<br>Concepts &bull; Coding &bull; Debugging &bull; Scenarios</div>
+  <div class="t3">Target profile: Senior engineer, ~6 years experience<br>
+  Mapped to the Adaptive AUTOSAR / Triage Preparation Guide v1.0 (Modules 01&ndash;12)<br>
+  Linux-oriented, with QNX notes</div>
+</div><div class="toc"><h2>Contents</h2><div class="l1"><a href="#how-to-use-this-guide">How to Use This Guide</a></div><div class="l2"><a href="#what-interviewers-expect-at-6-years">What interviewers expect at 6 years</a></div><div class="l2"><a href="#the-universal-answer-framework">The universal answer framework</a></div><div class="l1"><a href="#part-1-concept-questions-answers">Part 1 — Concept Questions &amp; Answers</a></div><div class="l2"><a href="#module-01-modern-c-and-resource-ownership">Module 01 — Modern C++ and Resource Ownership</a></div><div class="l2"><a href="#module-02-posix-and-operating-system-fundamentals">Module 02 — POSIX and Operating System Fundamentals</a></div><div class="l2"><a href="#module-03-memory-management-and-corruption">Module 03 — Memory Management and Corruption</a></div><div class="l2"><a href="#module-04-time-concurrency-and-performance">Module 04 — Time, Concurrency and Performance</a></div><div class="l2"><a href="#module-05-boot-flow-partitions-and-startup">Module 05 — Boot Flow, Partitions and Startup</a></div><div class="l2"><a href="#module-06-build-systems-elf-and-debug-symbols">Module 06 — Build Systems, ELF and Debug Symbols</a></div><div class="l2"><a href="#module-07-core-dumps-and-gdb">Module 07 — Core Dumps and GDB</a></div><div class="l2"><a href="#module-08-adaptive-autosar-functional-clusters">Module 08 — Adaptive AUTOSAR Functional Clusters</a></div><div class="l2"><a href="#module-09-soa-and-ethernet">Module 09 — SOA and Ethernet</a></div><div class="l2"><a href="#module-10-evidence-collection-and-rca">Module 10 — Evidence Collection and RCA</a></div><div class="l1"><a href="#part-2-coding-questions-find-the-bug-fix-it-explain-it">Part 2 — Coding Questions: Find the Bug, Fix It, Explain It</a></div><div class="l2"><a href="#c-lifetime-and-ownership">C++ Lifetime and Ownership</a></div><div class="l2"><a href="#concurrency">Concurrency</a></div><div class="l2"><a href="#posix-and-systems-code">POSIX and Systems Code</a></div><div class="l2"><a href="#adaptive-autosar-ara-code">Adaptive AUTOSAR (ara::) Code</a></div><div class="l1"><a href="#part-3-debugging-walkthroughs-with-tool-output">Part 3 — Debugging Walkthroughs with Tool Output</a></div><div class="l2"><a href="#d1-cross-architecture-core-analysis-arm-core-on-an-x86-host">D1. Cross-architecture core analysis (ARM core on an x86 host)</a></div><div class="l2"><a href="#d2-deadlock-from-a-hung-process-dump">D2. Deadlock from a hung-process dump</a></div><div class="l2"><a href="#d3-reading-an-asan-report">D3. Reading an ASan report</a></div><div class="l2"><a href="#d4-symbolising-a-stripped-crash-address-by-hand-load-bias">D4. Symbolising a stripped crash address by hand (load bias)</a></div><div class="l2"><a href="#d5-missing-library-and-undefined-symbol-at-startup">D5. Missing library and undefined symbol at startup</a></div><div class="l2"><a href="#d6-fd-exhaustion-investigation">D6. FD exhaustion investigation</a></div><div class="l2"><a href="#d7-memory-growth-leak-or-not">D7. Memory growth: leak or not?</a></div><div class="l2"><a href="#d8-a-thread-at-100-cpu">D8. A thread at 100% CPU</a></div><div class="l2"><a href="#d9-some-ip-sd-analysis-in-wireshark">D9. SOME/IP-SD analysis in Wireshark</a></div><div class="l2"><a href="#d10-catching-memory-corruption-with-a-hardware-watchpoint">D10. Catching memory corruption with a hardware watchpoint</a></div><div class="l2"><a href="#d11-reconstructing-a-corrupted-stack-aarch64">D11. Reconstructing a corrupted stack (AArch64)</a></div><div class="l2"><a href="#d12-remote-live-debugging-with-gdbserver">D12. Remote live debugging with gdbserver</a></div><div class="l2"><a href="#d13-reading-a-threadsanitizer-report">D13. Reading a ThreadSanitizer report</a></div><div class="l2"><a href="#d14-boot-failure-from-the-serial-console">D14. Boot failure from the serial console</a></div><div class="l1"><a href="#part-4-scenario-based-triage-questions-labs-01-30">Part 4 — Scenario-Based Triage Questions (Labs 01–30)</a></div><div class="l2"><a href="#crash-and-memory-labs-01-05">Crash and Memory (Labs 01–05)</a></div><div class="l2"><a href="#runtime-and-loading-labs-06-10">Runtime and Loading (Labs 06–10)</a></div><div class="l2"><a href="#symbols-and-soa-labs-11-15">Symbols and SOA (Labs 11–15)</a></div><div class="l2"><a href="#timing-and-startup-labs-16-20">Timing and Startup (Labs 16–20)</a></div><div class="l2"><a href="#resources-and-regression-labs-21-25">Resources and Regression (Labs 21–25)</a></div><div class="l2"><a href="#stability-labs-26-30">Stability (Labs 26–30)</a></div><div class="l2"><a href="#open-ended-scenarios-final-round">Open-Ended Scenarios (Final Round)</a></div><div class="l1"><a href="#part-5-behavioural-rapid-fire-and-cheat-sheets">Part 5 — Behavioural, Rapid-Fire and Cheat Sheets</a></div><div class="l2"><a href="#behavioural-questions-star-format">Behavioural Questions (STAR Format)</a></div><div class="l2"><a href="#rapid-fire-questions">Rapid-Fire Questions</a></div><div class="l2"><a href="#cheat-sheet-linux-commands">Cheat Sheet — Linux Commands</a></div><div class="l2"><a href="#cheat-sheet-elf-and-symbols">Cheat Sheet — ELF and Symbols</a></div><div class="l2"><a href="#cheat-sheet-gdb">Cheat Sheet — GDB</a></div><div class="l2"><a href="#cheat-sheet-sanitizer-builds">Cheat Sheet — Sanitizer Builds</a></div><div class="l2"><a href="#rca-template">RCA Template</a></div><div class="l2"><a href="#questions-to-ask-the-interviewer">Questions to Ask the Interviewer</a></div><div class="l2"><a href="#final-checklist-the-day-before">Final Checklist the Day Before</a></div></div><h1 id="how-to-use-this-guide">How to Use This Guide</h1>
+<h2 id="what-interviewers-expect-at-6-years">What interviewers expect at 6 years</h2>
+<p>At this level, knowing the API names isn&#x27;t enough. Interviewers want to see that you can <b>take an issue you have never seen before and finish it</b>: collect the evidence, isolate the failing layer, prove the root cause, fix it, and validate the fix. Every answer in this guide follows that structure.</p>
+<table><tr><th>Part</th><th>Content</th><th>Weight in the triage assessment</th></tr><tr><td>Part 1</td><td>Concept Q&amp;A, Modules 01–10</td><td>All modules</td></tr><tr><td>Part 2</td><td>Coding: find the bug, fix it, explain it</td><td>C++/POSIX 15%, Memory/Concurrency 15%</td></tr><tr><td>Part 3</td><td>Debugging walkthroughs with real tool output</td><td>GDB/Core 20%, ELF/Symbols 10%</td></tr><tr><td>Part 4</td><td>Scenario-based triage (30 lab-style cases)</td><td>AUTOSAR 15%, SOA/Network 10%, Boot/OS 10%, RCA 5%</td></tr><tr><td>Part 5</td><td>Behavioural (STAR), rapid-fire, cheat sheets</td><td>Mandatory gate preparation</td></tr></table>
+<h2 id="the-universal-answer-framework">The universal answer framework</h2>
+<p>Use this structure for <b>any</b> debugging or scenario question. Interviewers score structure as much as content.</p>
+<ol><li><b>Clarify:</b> expected vs actual behaviour, how often it happens, which build, what changed recently, and the exact time and time zone.</li><li><b>Preserve evidence:</b> core dump, DLT, kernel and journal logs, <code>/proc</code> snapshot, PCAP. Do this <i>before</i> restarting.</li><li><b>Find the first abnormal event.</b> The first error in the timeline is usually closer to the cause than the loudest one.</li><li><b>Isolate the layer:</b> application → ara middleware → OS → network → hardware.</li><li><b>Hypothesis → experiment → proof.</b> Change one variable at a time.</li><li><b>Fix:</b> the minimal correct change, or a hand-over to the owning team with evidence they can act on.</li><li><b>Validate:</b> reproduce before the fix, pass after it, run regression and stress tests, and state the remaining risk.</li></ol>
+<blockquote><p><b>Senior signal:</b> always separate <i>confirmed</i> findings from <i>assumptions</i>. Say things like &quot;The core proves X. I infer Y because the symbols for libZ were not available.&quot;</p></blockquote>
+<blockquote><p><b>Platform note:</b> <code>ara::</code> API shapes in this guide follow recent AUTOSAR releases (R19-11 and later) and are illustrative. Vendor stacks (Vector MICROSAR Adaptive, Elektrobit corbos, and others) differ in detail. Say this in the interview. It shows real project experience.</p></blockquote><h1 id="part-1-concept-questions-answers">Part 1 — Concept Questions &amp; Answers</h1>
+<h2 id="module-01-modern-c-and-resource-ownership">Module 01 — Modern C++ and Resource Ownership</h2>
+<h3 id="q1-1-a-service-crashes-randomly-with-sigsegv-inside-an-async">Q1.1 A service crashes randomly with SIGSEGV inside an async callback. What do you suspect, and how do you prove it?</h3>
+<p><b>Use-after-free.</b> The callback captured <code>this</code> or a raw pointer, and the object was destroyed before the callback ran. This often happens during shutdown or when a proxy or skeleton is reset.</p>
+<ul><li><b>Proof in GDB:</b> <code>p *this</code> shows garbage. The vtable pointer doesn&#x27;t point into <code>.rodata</code> (<code>info symbol *(void**)this</code> fails), or the memory holds allocator fill patterns.</li><li><b>Proof with ASan:</b> a <code>heap-use-after-free</code> report with three stacks: where it was allocated, where it was freed, and where it was used.</li><li><b>Fix:</b> capture <code>weak_from_this()</code> and <code>lock()</code> it before use, or unregister or cancel the callback in the destructor and wait for any callback in flight to finish.</li><li><b>Regression test:</b> destroy the object while a callback is pending, in a loop, under ASan.</li></ul>
+<h3 id="q1-2-how-does-a-shared-ptr-ownership-cycle-show-up-in-produc">Q1.2 How does a <code>shared_ptr</code> ownership cycle show up in production?</h3>
+<p>It never crashes. Memory grows slowly, destructors never run (the &quot;stopped&quot; logs never appear), and sockets, FDs and timers are never released. Typical cycles are parent ↔ child each holding the other by <code>shared_ptr</code>, or an object storing a lambda that captured its own <code>shared_ptr</code>. <b>Fix:</b> make the back-reference a <code>weak_ptr</code>. <b>Prove it</b> by counting destructor calls or checking <code>use_count()</code> in a unit test, and by a flat Heaptrack or Valgrind result after the fix.</p>
+<h3 id="q1-3-unique-ptr-vs-shared-ptr-vs-weak-ptr-when-do-you-use-ea">Q1.3 <code>unique_ptr</code> vs <code>shared_ptr</code> vs <code>weak_ptr</code>: when do you use each?</h3>
+<ul><li><code>unique_ptr</code>: the default. One clear owner, zero overhead, move-only. Custom deleters work for FDs and C handles.</li><li><code>shared_ptr</code>: ownership is genuinely shared, for example an object kept alive by several async operations. It costs an atomic reference count and a control block.</li><li><code>weak_ptr</code>: an observer that must not extend the object&#x27;s lifetime. Use it for back-references, caches and callbacks.</li></ul>
+<blockquote><p><b>Trap:</b> <code>shared_ptr&lt;T&gt;(this)</code> creates a second control block, which leads to a double delete. Use <code>enable_shared_from_this</code>, and never call <code>shared_from_this()</code> inside the constructor.</p></blockquote>
+<h3 id="q1-4-rule-of-0-3-5-what-breaks-when-it-s-violated">Q1.4 Rule of 0/3/5. What breaks when it&#x27;s violated?</h3>
+<p>A class that owns a raw resource but uses the compiler-generated copy gets a <b>shallow copy</b>. Two objects free the same pointer, which is a double free (<code>free(): double free detected</code>, SIGABRT). Using an object after it has been moved from is a logic bug. Prefer the <b>Rule of 0</b>: hold resources only in RAII members. If you write a destructor, either define all five special members or <code>= delete</code> the copy operations.</p>
+<h3 id="q1-5-what-happens-when-an-exception-escapes-a-noexcept-funct">Q1.5 What happens when an exception escapes a <code>noexcept</code> function or a destructor?</h3>
+<p><code>std::terminate()</code> is called, then <code>abort()</code>, which gives SIGABRT. The backtrace shows <code>__cxa_throw</code>, then <code>std::terminate</code>, then <code>abort</code>. Destructors are implicitly <code>noexcept</code>. Throwing while another exception is unwinding the stack also calls terminate. Under EM this appears as an unexpected termination, and the process may be restarted.</p>
+<h3 id="q1-6-name-ub-bugs-that-appear-only-in-release-builds">Q1.6 Name UB bugs that appear only in release builds.</h3>
+<ul><li>Uninitialised locals: they happen to be 0 at <code>-O0</code> and are garbage at <code>-O2</code>.</li><li>Signed overflow: the compiler assumes it can&#x27;t happen and deletes overflow checks.</li><li>Strict-aliasing violations, for example casting <code>uint8_t*</code> buffers to struct pointers.</li><li>A missing <code>return</code> in a non-void function.</li><li><code>assert()</code> with side effects, which is removed under <code>NDEBUG</code>.</li><li>Data races whose timing changes with optimisation.</li></ul>
+<p><b>Tools:</b> UBSan, <code>-Wall -Wextra -Werror</code>, comparing <code>-O0</code> with <code>-O2</code>, TSan.</p>
+<h3 id="q1-7-what-is-the-static-initialisation-order-fiasco">Q1.7 What is the static initialisation order fiasco?</h3>
+<p>Globals defined in different translation units or shared libraries have no defined construction order. A constructor that uses another global can crash before <code>main()</code>. The backtrace shows <code>_GLOBAL__sub_I_*</code> and <code>_dl_init</code>. The same applies in reverse at exit. <b>Fix:</b> a function-local static (Meyers singleton) or explicit initialisation after <code>ara::core::Initialize()</code>.</p>
+<h3 id="q1-8-what-do-you-check-when-reviewing-a-lambda-used-as-an-as">Q1.8 What do you check when reviewing a lambda used as an async callback?</h3>
+<ol><li>What does it capture by reference (<code>[&amp;]</code>)? Do those locals outlive the call?</li><li>Does it capture <code>this</code>? Who guarantees that the object is still alive?</li><li>Does it capture a <code>shared_ptr</code> to its own owner? That&#x27;s a cycle.</li><li>Which thread runs it? Does it touch state that isn&#x27;t synchronised?</li><li>Is it invoked while a lock is held? That&#x27;s a re-entrancy deadlock risk.</li></ol>
+<h3 id="q1-9-virtual-dispatch-what-does-a-pure-virtual-method-called">Q1.9 Virtual dispatch: what does a &quot;pure virtual method called&quot; crash mean?</h3>
+<p>A virtual function was called on an object that was being constructed or destroyed. During the base class destructor the vptr points to the base vtable. It can also be a call through a dangling pointer. The usual cause is a callback firing while the derived object is being destroyed. <b>Fix:</b> stop callbacks in the <i>derived</i> destructor, or earlier in an explicit <code>Stop()</code>.</p>
+<h3 id="q1-10-atomics-and-memory-ordering-when-is-memory-order-relax">Q1.10 Atomics and memory ordering: when is <code>memory_order_relaxed</code> wrong?</h3>
+<p>When the atomic <i>publishes</i> other data. If a writer fills a buffer and then sets <code>ready.store(true, relaxed)</code>, a reader on ARM can see <code>ready == true</code> and still read stale buffer contents. Use <code>release</code> on the store and <code>acquire</code> on the load (or the default <code>seq_cst</code>). Relaxed ordering is fine for standalone counters and statistics. ARM is weakly ordered, so these bugs appear on the target but not on x86 hosts.</p>
+<h2 id="module-02-posix-and-operating-system-fundamentals">Module 02 — POSIX and Operating System Fundamentals</h2>
+<h3 id="q2-1-what-does-each-signal-tell-you">Q2.1 What does each signal tell you?</h3>
+<table><tr><th>Signal</th><th>Typical meaning</th><th>Core dump?</th></tr><tr><td>SIGSEGV</td><td>Invalid access: null, freed or unmapped memory, or a write to read-only memory</td><td>Yes</td></tr><tr><td>SIGBUS</td><td>Misaligned access on some ARM cores, or access to an <code>mmap</code>&#x27;d file beyond EOF after truncation</td><td>Yes</td></tr><tr><td>SIGABRT</td><td>Self-inflicted: <code>abort()</code>, assert, <code>std::terminate</code>, glibc heap-corruption check</td><td>Yes</td></tr><tr><td>SIGFPE</td><td>Integer divide by zero</td><td>Yes</td></tr><tr><td>SIGILL</td><td>Executing data or a corrupted PC, or a binary built for the wrong CPU features</td><td>Yes</td></tr><tr><td>SIGTERM</td><td>Graceful stop request from EM or systemd</td><td>No</td></tr><tr><td>SIGKILL</td><td>External kill: OOM killer, EM after a termination timeout, PHM recovery</td><td><b>No</b></td></tr><tr><td>SIGPIPE</td><td>Write to a closed socket or pipe. It kills the process unless ignored or <code>MSG_NOSIGNAL</code> is used</td><td>No</td></tr></table>
+<h3 id="q2-2-what-can-you-safely-do-in-a-signal-handler">Q2.2 What can you safely do in a signal handler?</h3>
+<p>Only <b>async-signal-safe</b> functions: <code>write</code>, <code>_exit</code>, setting a <code>volatile sig_atomic_t</code> or lock-free atomic flag, <code>sem_post</code>. Never <code>malloc</code>, <code>printf</code>, <code>std::cout</code>, mutexes or DLT logging. If the signal interrupts code holding the malloc lock, the process deadlocks. <b>Best practice:</b> block the signals in every thread and handle them in a dedicated thread with <code>sigwait()</code> or <code>signalfd()</code>.</p>
+<h3 id="q2-3-how-do-you-investigate-a-hung-process">Q2.3 How do you investigate a hung process?</h3>
+<ol><li>Use <code>ps -eLo pid,tid,stat,wchan:32,comm</code> or <code>top -H</code> to see each thread&#x27;s state. <code>D</code> means stuck in uninterruptible I/O, so look at the kernel or driver. <code>S</code> means waiting on something. <code>R</code> at 100% means a busy loop.</li><li><code>cat /proc/$PID/task/*/wchan</code> and <code>/proc/$PID/task/*/stack</code> (root) show the kernel wait point.</li><li>Run <code>gcore $PID</code> and then <code>thread apply all bt</code> offline.</li><li><code>strace -f -p $PID</code> shows the syscall it&#x27;s blocked on. Use this only on an approved test target.</li></ol>
+<h3 id="q2-4-fd-leak-symptoms-and-diagnosis">Q2.4 FD leak: symptoms and diagnosis?</h3>
+<p><code>EMFILE</code> (&quot;Too many open files&quot;) from <code>open</code>, <code>socket</code> or <code>accept</code>, after hours of running. <code>EMFILE</code> is the per-process limit and <code>ENFILE</code> is the system-wide limit. To diagnose: track <code>ls /proc/$PID/fd | wc -l</code> over time, run <code>ls -l /proc/$PID/fd</code> to see the type of what leaks (<code>socket:</code>, <code>pipe:</code>, files), and compare with <code>cat /proc/$PID/limits</code>. Typical causes are error paths that skip <code>close()</code> and reconnect loops. <b>Fix:</b> an RAII FD wrapper plus <code>O_CLOEXEC</code>/<code>SOCK_CLOEXEC</code>.</p>
+<h3 id="q2-5-zombie-vs-orphan-process">Q2.5 Zombie vs orphan process?</h3>
+<p>A <b>zombie</b> has exited, but its parent hasn&#x27;t called <code>wait()</code> on it. It holds a PID and its exit status. An <b>orphan</b>&#x27;s parent died, and it was re-parented to init or a subreaper. Many zombies mean a launcher bug in SIGCHLD or <code>waitpid</code> handling. On a constrained ECU this can exhaust the PID limit.</p>
+<h3 id="q2-6-an-ipc-connection-fails-walk-through-it">Q2.6 An IPC connection fails. Walk through it.</h3>
+<p>Start from <b>errno</b>:</p>
+<ul><li><code>ENOENT</code>: the socket path is missing because the server hasn&#x27;t started yet, which is an ordering problem.</li><li><code>ECONNREFUSED</code>: the path exists but nothing is listening. Possibly a stale socket file from a server that crashed.</li><li><code>EACCES</code>/<code>EPERM</code>: permissions, IAM, SELinux or another MAC policy.</li><li><code>EAGAIN</code>/<code>EWOULDBLOCK</code>: a non-blocking call, or a full backlog or queue.</li></ul>
+<p>Check with <code>ss -xlp</code>, <code>ls -l</code> on the socket path, <code>/dev/shm</code> for shared memory segments and their owners, and the server&#x27;s readiness log.</p>
+<h3 id="q2-7-sched-fifo-vs-sched-rr-vs-sched-other-what-is-priority-">Q2.7 SCHED_FIFO vs SCHED_RR vs SCHED_OTHER. What is priority inversion?</h3>
+<p>FIFO runs until it blocks or a higher priority preempts it. RR is the same but time-slices threads of equal priority. OTHER is CFS fair share. <b>Priority inversion:</b> a low-priority thread holds a mutex that a high-priority thread needs, and a medium-priority thread keeps preempting the low one. The high-priority thread misses its deadline. <b>Fix:</b> <code>PTHREAD_PRIO_INHERIT</code> mutexes, or a shorter critical section. <b>Proof:</b> a trace (<code>trace-cmd</code>/<code>kernelshark</code>, the QNX System Profiler) showing the high-priority thread blocked on the mutex while the medium-priority thread runs.</p>
+<h3 id="q2-8-fork-in-a-multithreaded-process-what-s-dangerous">Q2.8 <code>fork()</code> in a multithreaded process: what&#x27;s dangerous?</h3>
+<p>Only the calling thread exists in the child. Mutexes held by other threads stay locked forever, including malloc&#x27;s internal locks. Between <code>fork</code> and <code>exec</code>, the child may only call async-signal-safe functions. Prefer <code>posix_spawn</code>.</p>
+<h3 id="q2-9-partial-reads-and-writes-why-must-you-loop">Q2.9 Partial reads and writes: why must you loop?</h3>
+<p>On sockets and pipes, <code>read</code>/<code>write</code> can transfer fewer bytes than requested, and they can fail with <code>EINTR</code> when a signal arrives. Correct code loops until all bytes are transferred, retries on <code>EINTR</code>, and treats <code>read() == 0</code> as the peer closing the connection. See coding question C12.</p>
+<h2 id="module-03-memory-management-and-corruption">Module 03 — Memory Management and Corruption</h2>
+<h3 id="q3-1-leak-vs-growth-vs-corruption">Q3.1 Leak vs growth vs corruption?</h3>
+<ul><li><b>Leak:</b> unreachable memory that is never freed. RSS grows without limit.</li><li><b>Growth:</b> memory that is still reachable but unbounded: caches, queues, event samples never consumed. Allocator arenas and fragmentation can also cause growth that eventually levels off.</li><li><b>Corruption:</b> writing memory you don&#x27;t own. The crash happens later and somewhere else: <code>malloc(): corrupted top size</code>, a crash inside <code>free()</code>, or garbage in an unrelated object.</li></ul>
+<h3 id="q3-2-why-is-the-crash-site-often-not-the-bug">Q3.2 Why is the crash site often not the bug?</h3>
+<p>With heap corruption, an overflow from object A overwrites the allocator metadata or object B. The crash happens much later, when B is used or freed, so the backtrace shows the <i>victim</i>, not the <i>culprit</i>. Catch the bad write when it happens with ASan, Valgrind, or a hardware watchpoint (<code>watch -l obj-&gt;field</code>).</p>
+<h3 id="q3-3-rss-vs-pss-vs-vsz-vs-uss">Q3.3 RSS vs PSS vs VSZ vs USS?</h3>
+<table><tr><th>Metric</th><th>Meaning</th></tr><tr><td>VSZ</td><td>All mapped virtual address space. Often huge and mostly irrelevant</td></tr><tr><td>RSS</td><td>Resident physical memory. Shared pages are counted in full by every process</td></tr><tr><td>PSS</td><td>Shared pages divided among the processes sharing them. Use it for system-wide budgets</td></tr><tr><td>USS</td><td>Pages private to the process. This is what you&#x27;d get back by killing it</td></tr></table>
+<h3 id="q3-4-how-do-you-find-a-slow-leak-on-a-target-without-valgrin">Q3.4 How do you find a slow leak on a target without Valgrind?</h3>
+<p>Take a baseline under a repeatable workload, then sample <code>smaps_rollup</code> or <code>pidstat -r</code> periodically and plot it. Find <i>which</i> mapping grows with <code>pmap -x</code>: the heap, an anonymous mmap, or a thread stack. Then use Heaptrack or an LSan build on a dev target, or reproduce on a host build. After the fix, run the same workload again and show a flat curve.</p>
+<h3 id="q3-5-a-process-was-killed-with-no-core-how-do-you-confirm-oo">Q3.5 A process was killed with no core. How do you confirm OOM?</h3>
+<p><code>dmesg</code> or <code>journalctl -k</code> shows <code>Out of memory: Killed process &lt;pid&gt; (name) total-vm:... anon-rss:...</code>, or <code>Memory cgroup out of memory</code>. The report lists each candidate&#x27;s RSS and <code>oom_score_adj</code>. Also check <code>RLIMIT_AS</code>/<code>RLIMIT_DATA</code>. If <code>malloc</code> failed in user space, you get <code>std::bad_alloc</code> and SIGABRT instead. <b>The victim is not always the leaker.</b> Find which process actually grew.</p>
+<h3 id="q3-6-stack-overflow-what-does-it-look-like">Q3.6 Stack overflow: what does it look like?</h3>
+<p>SIGSEGV with a fault address just below the thread&#x27;s stack, in the guard page. The backtrace is either very deep and repeating (recursion) or the frames contain a large local array. <b>Confirm</b> by comparing <code>$sp</code> with the stack mapping in <code>info proc mappings</code>. <b>Fix:</b> remove the recursion, move large buffers to the heap, or set the stack size with <code>pthread_attr_setstacksize</code>.</p>
+<h3 id="q3-7-asan-vs-valgrind-vs-heaptrack-which-and-when">Q3.7 ASan vs Valgrind vs Heaptrack: which and when?</h3>
+<table><tr><th>Tool</th><th>Finds</th><th>Cost</th><th>Notes</th></tr><tr><td>ASan + LSan</td><td>OOB, UAF, double free, leaks</td><td>~2x CPU, ~3x memory</td><td>Needs a recompile. Compile <b>and link</b> with <code>-fsanitize=address</code></td></tr><tr><td>UBSan</td><td>UB: overflow, misalignment, invalid casts</td><td>Low</td><td>Combine with ASan</td></tr><tr><td>TSan</td><td>Data races</td><td>5–15x CPU</td><td>Can&#x27;t be combined with ASan</td></tr><tr><td>Valgrind Memcheck</td><td>UAF, uninitialised reads, leaks</td><td>20–50x CPU</td><td>No recompile needed, but too slow for timing-sensitive apps</td></tr><tr><td>Heaptrack</td><td>Allocation hotspots, leak call stacks</td><td>Moderate</td><td>Good for &quot;who allocates the growth&quot;</td></tr></table>
+<h2 id="module-04-time-concurrency-and-performance">Module 04 — Time, Concurrency and Performance</h2>
+<h3 id="q4-1-clock-realtime-vs-clock-monotonic-give-a-real-bug">Q4.1 CLOCK_REALTIME vs CLOCK_MONOTONIC: give a real bug.</h3>
+<p>REALTIME is wall-clock time and jumps when NTP, PTP or GNSS sets it. MONOTONIC never goes backwards. <b>Bug:</b> timeouts computed from REALTIME. When time sync stepped the clock forward by 30 s, every pending timeout fired at once. A backward step makes them hang instead. Classic trap: <code>pthread_cond_timedwait</code> uses REALTIME unless you call <code>pthread_condattr_setclock(CLOCK_MONOTONIC)</code>. In C++ use <code>std::chrono::steady_clock</code>.</p>
+<h3 id="q4-2-how-do-you-diagnose-a-deadlock">Q4.2 How do you diagnose a deadlock?</h3>
+<p><code>thread apply all bt</code> shows two or more threads in <code>__lll_lock_wait</code>/<code>pthread_mutex_lock</code>. Find each mutex&#x27;s owner (<code>p m._M_mutex.__data.__owner</code> gives the LWP on glibc) and build the wait-for graph: T1 holds A and wants B, T2 holds B and wants A. <b>Fix:</b> a global lock order, <code>std::scoped_lock(a, b)</code>, and never invoking callbacks while holding a lock.</p>
+<h3 id="q4-3-a-thread-is-at-100-cpu-steps">Q4.3 A thread is at 100% CPU. Steps?</h3>
+<ol><li><code>top -H -p $PID</code> gives the hot TID.</li><li><code>perf top -t &lt;tid&gt;</code> or <code>perf record -g -t &lt;tid&gt;</code>, or take three backtraces of that LWP about a second apart.</li><li>Usual suspects: <code>poll</code>/<code>epoll_wait</code> with a zero timeout, retrying <code>EAGAIN</code> without waiting, a reconnect loop with no backoff, a spin lock, or a log storm.</li></ol>
+<h3 id="q4-4-what-is-a-lost-wakeup-and-what-is-a-spurious-wakeup">Q4.4 What is a lost wakeup, and what is a spurious wakeup?</h3>
+<p>A <b>lost wakeup</b> happens when <code>notify</code> fires before the waiter is waiting, and the waiter doesn&#x27;t check a predicate, so it sleeps forever. A <b>spurious wakeup</b> is when <code>wait</code> returns with nobody having notified. A predicate protects against both: <code>cv.wait(lk, [&amp;]{ return ready; })</code>, with <code>ready</code> changed under the same mutex.</p>
+<h3 id="q4-5-deadlock-vs-livelock-vs-starvation">Q4.5 Deadlock vs livelock vs starvation?</h3>
+<p>A <b>deadlock</b> means everyone is blocked and no one makes progress. In a <b>livelock</b>, threads are active (CPU is high) but keep backing off and retrying without progress. <b>Starvation</b> means a thread never gets the CPU or the lock because higher-priority threads or an unfair lock always win.</p>
+<h3 id="q4-6-how-do-you-correlate-timestamps-across-ecus">Q4.6 How do you correlate timestamps across ECUs?</h3>
+<p>Confirm that the time bases are synchronised: gPTP/<code>ptp4l</code> status, offset and sync locked. Know which clock each log uses. The DLT message timestamp is monotonic since boot in 0.1 ms units, while the storage header uses wall-clock time. Convert everything to one reference and validate it against a shared anchor event, such as the same SOME/IP packet in PCAPs taken on both sides. If sync wasn&#x27;t locked, say so. Otherwise your timeline can show effects before causes.</p>
+<h3 id="q4-7-data-race-vs-race-condition">Q4.7 Data race vs race condition?</h3>
+<p>A <b>data race</b> is unsynchronised concurrent access where at least one side writes. In C++ that is UB. Detect it with TSan. A <b>race condition</b> is a logic bug that depends on ordering. It can exist even with atomics or locks, for example check-then-act. To expose race conditions, widen the window with sleeps or fault injection, and stress test.</p>
+<h2 id="module-05-boot-flow-partitions-and-startup">Module 05 — Boot Flow, Partitions and Startup</h2>
+<h3 id="q5-1-explain-the-boot-chain-and-how-you-locate-the-failing-s">Q5.1 Explain the boot chain and how you locate the failing stage.</h3>
+<p>Boot ROM → bootloader (U-Boot or vendor) → kernel or microkernel → rootfs mount → init/systemd/vendor startup → <b>Execution Management</b> → Machine/function group &quot;Startup&quot; state → applications. Find the <b>last stage that logged successfully</b>, using the serial console for early boot. Always read the reset reason and the watchdog status, so you don&#x27;t mistake a reboot loop for a hang.</p>
+<h3 id="q5-2-after-a-software-update-an-app-doesn-t-start-is-it-the-">Q5.2 After a software update an app doesn&#x27;t start. Is it the filesystem or an EM dependency?</h3>
+<table><tr><th>Filesystem evidence</th><th>EM evidence</th></tr><tr><td><code>findmnt</code> shows <code>ro</code> after errors</td><td>Process missing from the execution manifest for this function group state</td></tr><tr><td><code>df -h</code> / <code>df -i</code> full</td><td>A dependency process never reached <code>kRunning</code></td></tr><tr><td><code>dmesg</code>: ext4/ubifs errors</td><td>Startup timeout because the app never reported <code>kRunning</code></td></tr><tr><td>Missing file or wrong ownership after update</td><td>EM log shows launch, then exit code or signal right away</td></tr></table>
+<h3 id="q5-3-after-an-a-b-update-the-ecu-boots-the-old-version-why">Q5.3 After an A/B update the ECU boots the old version. Why?</h3>
+<p>The new slot failed verification (signature or hash), failed to boot within its retry counter, or was never marked successful (committed). The bootloader rolled back. Check the active-slot variables, boot counters, UCM logs, and secure-boot logs.</p>
+<h2 id="module-06-build-systems-elf-and-debug-symbols">Module 06 — Build Systems, ELF and Debug Symbols</h2>
+<h3 id="q6-1-error-while-loading-shared-libraries-libx-so-2-cannot-o">Q6.1 <code>error while loading shared libraries: libX.so.2: cannot open shared object file</code>. Steps?</h3>
+<ol><li><code>readelf -d app | grep NEEDED</code> shows the exact name requested.</li><li>On the target, check that the file exists and that its SONAME matches (<code>readelf -d libX.so* | grep SONAME</code>).</li><li>Check RPATH/RUNPATH, <code>LD_LIBRARY_PATH</code> (it&#x27;s different in the EM or service environment than in your shell), and <code>ldconfig -p</code>.</li><li><code>LD_DEBUG=libs ./app</code> shows the paths the loader actually searched.</li></ol>
+<h3 id="q6-2-undefined-symbol-zn-at-runtime-what-does-it-mean">Q6.2 <code>undefined symbol: _ZN...</code> at runtime. What does it mean?</h3>
+<p>The binary was built against a different library version or ABI than the one deployed. Demangle the name with <code>c++filt</code>, then check <code>nm -D -C --defined-only lib.so | grep Name</code> on the <i>deployed</i> library. Causes include SDK and image mismatch, a changed <code>_GLIBCXX_USE_CXX11_ABI</code> setting, symbol visibility, a missing template instantiation, or a function signature change (for example, a <code>const</code> added).</p>
+<h3 id="q6-3-why-can-t-you-rebuild-with-g-to-debug-a-stripped-produc">Q6.3 Why can&#x27;t you rebuild with <code>-g</code> to debug a stripped production crash?</h3>
+<p>A rebuild is a <b>different artifact</b>. Layout, inlining and addresses may change. You need the debug file from the <b>exact same build</b>, verified by matching <b>build ID</b> (<code>readelf -n</code>, <code>file</code>). Release pipelines must archive debug files (<code>objcopy --only-keep-debug</code>, then <code>--add-gnu-debuglink</code>), indexed by build ID.</p>
+<h3 id="q6-4-sections-vs-segments">Q6.4 Sections vs segments?</h3>
+<p>Sections (<code>.text</code>, <code>.data</code>, <code>.bss</code>, <code>.rodata</code>, <code>.debug_*</code>) are used by the linker and debugger. Segments (program headers, <code>PT_LOAD</code>) describe what the loader maps and with which permissions. <code>readelf -S</code> lists sections and <code>readelf -l</code> lists segments. Debug sections aren&#x27;t loaded at runtime.</p>
+<h3 id="q6-5-why-do-variables-show-optimized-out-and-how-do-you-stil">Q6.5 Why do variables show <code>&lt;optimized out&gt;</code>, and how do you still debug?</h3>
+<p>At <code>-O2</code> values live only in registers or are removed, and functions are inlined. Use <code>disassemble /s</code>, <code>info registers</code>, and the calling convention (AArch64 arguments are in <code>x0</code>–<code>x7</code>, the return value in <code>x0</code>). Look at callers&#x27; frames, which often still hold the value. Reproduce on <code>-Og</code> if possible, but some bugs only exist at <code>-O2</code>.</p>
+<h3 id="q6-6-pic-pie-aslr-and-load-bias-why-do-they-matter-for-triag">Q6.6 PIC/PIE, ASLR and load bias: why do they matter for triage?</h3>
+<p>Shared libraries and PIE executables load at a random base address. A runtime address from a log must be converted to an <b>ELF-relative address</b> before <code>addr2line</code> will give the right answer: <i>runtime PC − load base of that module</i>. GDB does this automatically when the sysroot and core match. See Part 3, D4.</p>
+<h2 id="module-07-core-dumps-and-gdb">Module 07 — Core Dumps and GDB</h2>
+<h3 id="q7-1-no-core-file-after-a-crash-what-do-you-check">Q7.1 No core file after a crash. What do you check?</h3>
+<ul><li><code>ulimit -c</code> <b>for the service</b>. EM or systemd set <code>LimitCORE=</code> themselves, and your shell&#x27;s value doesn&#x27;t apply.</li><li><code>/proc/sys/kernel/core_pattern</code>. It may pipe to <code>systemd-coredump</code> (<code>coredumpctl list</code>) or to a vendor dump service.</li><li>Write permission and free space in the dump directory.</li><li>Whether the process changed credentials (setuid) or called <code>prctl(PR_SET_DUMPABLE, 0)</code>.</li><li>Whether it was <b>SIGKILL</b>, which never produces a core.</li><li>QNX: is <code>dumper</code> running?</li></ul>
+<h3 id="q7-2-what-do-you-need-to-analyse-an-arm-core-on-an-x86-host">Q7.2 What do you need to analyse an ARM core on an x86 host?</h3>
+<p>The core, the <b>exact</b> executable, a target sysroot with the same libc, loader and libraries as the image, matching debug files (same build ID), and the logs. Then use <code>gdb-multiarch</code> or the SDK&#x27;s cross-GDB with <code>set sysroot</code>, <code>set debug-file-directory</code>, <code>file</code>, <code>core-file</code>, and <code>info sharedlibrary</code>. In the <code>info sharedlibrary</code> output, an asterisk next to a library means it has no debugging info.</p>
+<h3 id="q7-3-your-standard-gdb-crash-analysis">Q7.3 Your standard GDB crash analysis?</h3>
+<ol><li>The banner or <code>info signal</code> shows the signal and fault address (<code>p $_siginfo._sifields._sigfault.si_addr</code>).</li><li><code>bt full</code> on the crashing thread.</li><li><code>thread apply all bt</code>. Is another thread in the middle of destroying this object?</li><li><code>frame N</code>, <code>info locals</code>, <code>p *this</code>, <code>info vtbl this</code>.</li><li><code>x/i $pc</code> and <code>info registers</code>: which register held the bad address?</li><li><code>info proc mappings</code>: does the address fall inside any mapping?</li><li>Conclude with the evidence and its limits.</li></ol>
+<h3 id="q7-4-the-backtrace-shows-or-a-corrupted-stack-what-now">Q7.4 The backtrace shows <code>??</code> or a corrupted stack. What now?</h3>
+<ul><li><code>info symbol $pc</code>. If the PC is invalid, the program jumped through a corrupted return address or function pointer.</li><li>On ARM, <code>$lr</code> (AArch64 <code>x30</code>) often still holds the caller&#x27;s address: <code>info symbol $lr</code>.</li><li>Dump the stack with <code>x/64gx $sp</code>, then run <code>info symbol</code> on any value that looks like a code address to rebuild the chain by hand.</li><li><code>__stack_chk_fail</code> in the backtrace means the stack protector caught a local buffer overflow.</li></ul>
+<h3 id="q7-5-debugging-a-live-hung-process-on-a-target-risks">Q7.5 Debugging a live hung process on a target: risks?</h3>
+<p>Attaching stops all threads. That can trigger <b>PHM supervision failures, watchdog resets or EM restarts</b>. Prefer a quick <code>gcore</code>, or <code>gdbserver --attach</code> on a development target with supervision relaxed, and only with approval. Never do this on an operational vehicle.</p>
+<h3 id="q7-6-what-does-thread-apply-all-bt-full-tell-you-that-bt-doe">Q7.6 What does <code>thread apply all bt full</code> tell you that <code>bt</code> doesn&#x27;t?</h3>
+<p>The state of every thread at the moment of the crash: who holds locks, who is shutting down, who is inside the same object. Many root causes, such as destruction races, deadlocks and shutdown crashes, are only visible across threads.</p>
+<h2 id="module-08-adaptive-autosar-functional-clusters">Module 08 — Adaptive AUTOSAR Functional Clusters</h2>
+<h3 id="q8-1-how-do-ara-core-result-and-errorcode-help-or-hurt-debug">Q8.1 How do <code>ara::core::Result</code> and <code>ErrorCode</code> help or hurt debugging?</h3>
+<p><code>Result&lt;T,E&gt;</code> holds either a value or an <code>ErrorCode</code> (domain + value + support data). It makes error paths explicit without exceptions. It hurts when callers ignore it or call <code>.Value()</code> on an error, which calls terminate and gives SIGABRT. Always log <code>Domain().Name()</code>, <code>Value()</code> and <code>Message()</code>. <code>Future::get()</code> / <code>GetResult()</code> behave the same way for method timeouts or a lost service.</p>
+<h3 id="q8-2-what-does-execution-management-do-typical-em-failures">Q8.2 What does Execution Management do? Typical EM failures?</h3>
+<p>EM launches and terminates processes according to the execution manifests: function group states, dependencies, arguments, environment, user and group IDs, resource groups, and scheduling. Apps report <code>kRunning</code> through <code>ExecutionClient::ReportExecutionState</code>.</p>
+<p>Typical failures:</p>
+<ul><li>The app never reports <code>kRunning</code>, so it hits the startup timeout and is killed.</li><li>A dependency isn&#x27;t running.</li><li>Wrong arguments, environment, user ID or permissions.</li><li>The app ignores SIGTERM, hits the termination timeout, and gets SIGKILL.</li><li>The process isn&#x27;t mapped to the requested state.</li></ul>
+<h3 id="q8-3-em-vs-sm-who-decides-what">Q8.3 EM vs SM: who decides what?</h3>
+<p><b>SM</b> decides the target states of function groups, based on vehicle mode, diagnostics, errors and network state, and requests transitions through <code>StateClient</code>. <b>EM</b> carries them out by starting and stopping processes. When triaging a failed transition, check whether the request reached EM and which process failed during it.</p>
+<h3 id="q8-4-explain-the-phm-supervision-types">Q8.4 Explain the PHM supervision types.</h3>
+<table><tr><th>Type</th><th>Checks</th><th>Detects</th></tr><tr><td>Alive</td><td>Checkpoint count per reference cycle is within min/max margin</td><td>Hung or too-slow loop, or one running too fast</td></tr><tr><td>Deadline</td><td>Time between two checkpoints is within [min, max]</td><td>Processing too slow or skipped</td></tr><tr><td>Logical</td><td>Checkpoint sequence follows the configured graph</td><td>Wrong control flow</td></tr></table>
+<p>Results go into local supervision status, then global status (OK → FAILED → EXPIRED), then a <b>recovery action</b> through SM or EM, possibly ending in a watchdog reset.</p>
+<h3 id="q8-5-dlt-logs-are-missing-around-the-crash-why">Q8.5 DLT logs are missing around the crash. Why?</h3>
+<ul><li>The log level or filter is too low for that App ID or Context ID.</li><li>The buffer overflowed and messages were dropped. Check the daemon&#x27;s drop counters.</li><li>The app crashed before flushing.</li><li>The daemon wasn&#x27;t connected yet at early boot.</li><li>Offline trace or storage configuration.</li></ul>
+<p><b>Missing logs don&#x27;t prove an event didn&#x27;t happen.</b></p>
+<h3 id="q8-6-persistency-errors-after-a-power-cycle">Q8.6 Persistency errors after a power cycle?</h3>
+<p>Check whether <code>SyncToStorage()</code> was called before the power loss, whether the filesystem is read-only or full, and whether the configured redundancy (CRC, copies) and recovery behaviour exist. Look for a manifest or version change that triggers an install or update action, and for file ownership left behind by an update that ran under a different user ID. Log the <code>ara::per</code> error domain and code.</p>
+<h3 id="q8-7-how-do-manifest-issues-show-up">Q8.7 How do manifest issues show up?</h3>
+<p>Mismatched service, instance or interface versions between consumer and provider mean the service is never found. Wrong endpoints or ports, or the wrong binding (IPC vs SOME/IP), cause communication failures. Generated code that&#x27;s out of date compared with the ARXML causes serialisation mismatches. <b>Always diff the deployed manifests</b>, not the repository copies.</p>
+<h3 id="q8-8-ucm-an-update-fails-at-activation-approach">Q8.8 UCM: an update fails at activation. Approach?</h3>
+<p>Follow the state flow: TransferStart → TransferData → TransferExit → ProcessSwPackage → Activate → (Verify) → Finish, or Rollback. Find which step failed and its error code. Usual causes are a failed dependency check, a signature failure, too little space, or the new software failing its verification startup, which triggers a rollback.</p>
+<h3 id="q8-9-iam-an-app-gets-access-denied-on-a-service-call-steps">Q8.9 IAM: an app gets &quot;access denied&quot; on a service call. Steps?</h3>
+<p>Check the IAM policy for that process (its identity and the permitted service interface and instance), whether the identity matches the manifest after renaming or redeployment, and the IAM or ara::com log entry for the denial. It&#x27;s a configuration problem, not a code problem, so the fix belongs in the manifest or policy.</p>
+<h2 id="module-09-soa-and-ethernet">Module 09 — SOA and Ethernet</h2>
+<h3 id="q9-1-the-consumer-can-t-find-the-service-how-do-you-isolate-">Q9.1 The consumer can&#x27;t find the service. How do you isolate it?</h3>
+<ol><li><b>Provider:</b> is the process running, and did it log <code>OfferService()</code>?</li><li><b>Configuration:</b> do service ID, instance ID, major/minor version and binding match on both sides?</li><li><b>Network:</b> <code>ip addr</code>, <code>ip route</code>, VLAN, <code>ip maddr</code> (SD multicast membership), firewall.</li><li><b>Wire:</b> <code>tcpdump</code>, then the Wireshark <code>someipsd</code> filter. Is there an OfferService from the provider and a FindService from the consumer? Does the endpoint option carry the right IP and port?</li></ol>
+<p><b>Decision:</b> offer on the wire but the consumer ignores it means the problem is on the consumer side. No offer on the wire means it&#x27;s on the provider side or the network.</p>
+<h3 id="q9-2-explain-the-some-ip-header">Q9.2 Explain the SOME/IP header.</h3>
+<table><tr><th>Field</th><th>Size</th><th>Use in triage</th></tr><tr><td>Message ID = Service ID + Method/Event ID</td><td>16+16 bit</td><td>Which service and method. Event IDs have bit 15 set (≥ 0x8000)</td></tr><tr><td>Length</td><td>32 bit</td><td>Bytes after this field. A mismatch means framing or serialisation problems</td></tr><tr><td>Request ID = Client ID + Session ID</td><td>16+16 bit</td><td>Pair requests with responses, detect duplicates or missing replies</td></tr><tr><td>Protocol version</td><td>8 bit</td><td>Always 0x01</td></tr><tr><td>Interface version</td><td>8 bit</td><td>Major version mismatch gives <code>E_WRONG_INTERFACE_VERSION</code></td></tr><tr><td>Message type</td><td>8 bit</td><td>REQUEST 0x00, REQUEST_NO_RETURN 0x01, NOTIFICATION 0x02, RESPONSE 0x80, ERROR 0x81 (TP adds 0x20)</td></tr><tr><td>Return code</td><td>8 bit</td><td><code>E_OK</code>, <code>E_UNKNOWN_SERVICE</code>, <code>E_UNKNOWN_METHOD</code>, <code>E_NOT_READY</code>, <code>E_MALFORMED_MESSAGE</code>...</td></tr></table>
+<p>SOME/IP-SD uses Service ID 0xFFFF and Method ID 0x8100, usually on UDP port 30490.</p>
+<h3 id="q9-3-an-event-subscription-receives-no-data-steps">Q9.3 An event subscription receives no data. Steps?</h3>
+<p>On the wire: SubscribeEventgroup, then SubscribeEventgroupAck. An Ack with <b>TTL = 0 is a NACK</b>, caused by a wrong eventgroup, version or endpoint. If it was acknowledged, check that notifications are sent on the wire, to the right unicast or multicast endpoint, that the consumer joined the multicast group, and that the subscription TTL is renewed. In the app, check that <code>Subscribe()</code> was called, a receive handler is set, samples are drained with <code>GetNewSamples()</code>, and the sample count isn&#x27;t too small.</p>
+<h3 id="q9-4-a-method-call-times-out-who-is-at-fault">Q9.4 A method call times out. Who is at fault?</h3>
+<table><tr><th>Wire observation</th><th>Owner</th></tr><tr><td>Request not on the wire</td><td>Client binding, routing or socket</td></tr><tr><td>Request on the wire, no response</td><td>Provider not receiving (port or firewall) or its handler is blocked. Get a provider backtrace</td></tr><tr><td>Response on the wire, client still times out</td><td>Client deserialisation, session ID mismatch, or a timeout shorter than the provider&#x27;s processing time</td></tr></table>
+<h3 id="q9-5-after-a-provider-restart-the-service-never-comes-back-f">Q9.5 After a provider restart the service never comes back for the consumer.</h3>
+<p>Check that the consumer uses <code>StartFindService</code> (continuous) rather than a one-shot <code>FindService</code>. Check the SD <b>reboot flag</b> and session ID handling, the old offer&#x27;s TTL, whether the app keeps a stale proxy, and whether it re-subscribes after the service becomes available again.</p>
+<h3 id="q9-6-large-payloads-arrive-corrupted-or-not-at-all-over-udp">Q9.6 Large payloads arrive corrupted or not at all over UDP.</h3>
+<p>The payload is larger than the MTU, so it needs SOME/IP-TP (or TCP). Socket receive buffers may overflow: check <code>ss -uam</code>, <code>netstat -su</code> <code>RcvbufErrors</code>, and <code>net.core.rmem_max</code>. E2E reports CRC or counter errors. A VLAN or MTU mismatch on a switch can also cause it.</p>
+<h2 id="module-10-evidence-collection-and-rca">Module 10 — Evidence Collection and RCA</h2>
+<h3 id="q10-1-you-receive-a-new-crash-ticket-what-do-you-do-in-the-f">Q10.1 You receive a new crash ticket. What do you do in the first hour?</h3>
+<p>Intake (expected vs actual, severity, frequency, reproduction steps, timestamp and time zone). Environment (ECU, release, build IDs, commit, SDK, manifests, recent changes). <b>Preserve volatile evidence before any restart.</b> Find the <b>first abnormal event</b>. Classify the layer. Reproduce.</p>
+<h3 id="q10-2-how-do-you-handle-an-intermittent-issue-you-can-t-repr">Q10.2 How do you handle an intermittent issue you can&#x27;t reproduce?</h3>
+<p>Gather statistics: builds, load, uptime, temperature, and what all occurrences have in common. Increase pressure with stress, CPU hogs, fault injection, or delays added to widen race windows. Add targeted trace points. Run sanitizer builds (TSan, ASan) and long-duration runs with monitoring. Report confidence levels honestly.</p>
+<h3 id="q10-3-how-do-you-use-git-bisect">Q10.3 How do you use <code>git bisect</code>?</h3>
+<p>You need a deterministic pass/fail test. <code>git bisect start &lt;bad&gt; &lt;good&gt;</code>, then <code>git bisect run ./repro.sh</code> (exit 0 = good, 1–124 = bad, 125 = skip). For an intermittent bug, have the script repeat N times. Bisect finds the commit that <i>introduced</i> the problem. You still have to explain <i>why</i> it breaks.</p>
+<h3 id="q10-4-what-makes-a-good-rca">Q10.4 What makes a good RCA?</h3>
+<p>Issue ID, environment and build IDs, timeline, evidence references, hypotheses tested, root cause marked <b>confirmed</b> or <b>suspected</b>, the fix and its owner, validation (before and after, regression, stress), remaining risks, and preventive actions (test, lint rule, monitoring).</p>
+<h3 id="q10-5-the-bug-is-in-another-team-s-or-a-vendor-s-component-w">Q10.5 The bug is in another team&#x27;s or a vendor&#x27;s component. What do you hand over?</h3>
+<p>A reproducible case, the core with matching symbols, the analysed backtrace, exact versions, a minimal reproduction, your hypothesis with confirmed and assumed points separated, and a proposed patch if you&#x27;re authorised. It should be a diagnosis they can act on, not just &quot;it crashes in your library.&quot;</p><h1 id="part-2-coding-questions-find-the-bug-fix-it-explain-it">Part 2 — Coding Questions: Find the Bug, Fix It, Explain It</h1>
+<p>Interviewers typically show 10–30 lines and ask &quot;what&#x27;s wrong, how would it fail in the field, and how do you fix it?&quot; A senior answer covers <b>the bug, the field symptom, how you&#x27;d prove it, the fix, and the regression test</b>.</p>
+<h2 id="c-lifetime-and-ownership">C++ Lifetime and Ownership</h2>
+<h3 id="c1-use-after-free-in-an-async-callback">C1. Use-after-free in an async callback</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>class RadarClient {
+public:
+    void Start() {
+        timer_.ScheduleEvery(100ms, [this] { Poll(); });   // captures raw this
+    }
+    ~RadarClient() = default;   // timer_ may still fire after destruction
+private:
+    void Poll() { buffer_.push_back(ReadSensor()); }
+    Timer timer_;               // runs callbacks on a worker thread
+    std::vector&lt;Sample&gt; buffer_;
+};</code></pre>
+<p><b>Field symptom:</b> random SIGSEGV or heap corruption, mostly during shutdown or when the component is reconfigured. ASan reports <code>heap-use-after-free</code> in <code>Poll()</code>.</p>
+<p><b>Why:</b> the timer thread can run the lambda while, or after, <code>RadarClient</code> is being destroyed. Members are destroyed in reverse order, so <code>buffer_</code> is gone before <code>timer_</code>.</p>
+<div class="label good">FIXED CODE</div><pre class="good"><code>class RadarClient : public std::enable_shared_from_this&lt;RadarClient&gt; {
+public:
+    void Start() {
+        std::weak_ptr&lt;RadarClient&gt; weak = weak_from_this();
+        timer_.ScheduleEvery(100ms, [weak] {
+            if (auto self = weak.lock()) self-&gt;Poll();   // object kept alive for the call
+        });
+    }
+    ~RadarClient() { timer_.CancelAndWait(); }           // and/or explicit stop
+private:
+    void Poll() { buffer_.push_back(ReadSensor()); }
+    std::vector&lt;Sample&gt; buffer_;
+    Timer timer_;    // declared last =&gt; destroyed first
+};</code></pre>
+<blockquote><p><b>Interview points:</b> <code>weak_from_this()</code> requires the object to be owned by a <code>shared_ptr</code>. <code>CancelAndWait()</code> must not be called <i>from</i> the timer thread, or it deadlocks. Mention member declaration order.</p></blockquote>
+<h3 id="c2-shared-ptr-cycle-a-silent-leak">C2. shared_ptr cycle, a silent leak</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>struct Session;
+struct Connection {
+    std::shared_ptr&lt;Session&gt; session;
+};
+struct Session {
+    std::shared_ptr&lt;Connection&gt; conn;        // back-reference keeps Connection alive
+    ~Session() { LogInfo(&quot;session closed&quot;); } // never printed
+};
+auto c = std::make_shared&lt;Connection&gt;();
+c-&gt;session = std::make_shared&lt;Session&gt;();
+c-&gt;session-&gt;conn = c;                         // cycle: refcounts never reach 0</code></pre>
+<p><b>Symptom:</b> memory and sockets grow per reconnect, and &quot;session closed&quot; never appears. <b>Fix:</b> <code>std::weak_ptr&lt;Connection&gt; conn;</code> and use <code>if (auto sp = conn.lock())</code>. <b>Test:</b> assert that the destructor count equals the construction count after N connect/disconnect cycles.</p>
+<h3 id="c3-iterator-invalidation-while-erasing">C3. Iterator invalidation while erasing</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void RemoveExpired(std::vector&lt;Subscriber&gt;&amp; subs) {
+    for (auto it = subs.begin(); it != subs.end(); ++it) {
+        if (it-&gt;Expired()) subs.erase(it);   // &#x27;it&#x27; invalid after erase -&gt; UB
+    }
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>void RemoveExpired(std::vector&lt;Subscriber&gt;&amp; subs) {
+    subs.erase(std::remove_if(subs.begin(), subs.end(),
+                              [](const Subscriber&amp; s) { return s.Expired(); }),
+               subs.end());
+    // C++20: std::erase_if(subs, [](const Subscriber&amp; s){ return s.Expired(); });
+}</code></pre>
+<blockquote><p>Also mention: holding a reference or pointer to a <code>vector</code> element across <code>push_back</code> (reallocation), and modifying a subscriber list from inside the notification loop. Fix the second with a snapshot copy or deferred removal. <code>_GLIBCXX_DEBUG</code> catches these at once.</p></blockquote>
+<h3 id="c4-rule-of-3-violation-double-free">C4. Rule of 3 violation, double free</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>class Buffer {
+public:
+    explicit Buffer(size_t n) : data_(new uint8_t[n]), size_(n) {}
+    ~Buffer() { delete[] data_; }
+    // implicit copy ctor copies the pointer -&gt; two owners
+private:
+    uint8_t* data_;
+    size_t size_;
+};
+void Send(Buffer b);       // pass by value
+Buffer buf(1024);
+Send(buf);                 // copy destroyed at end of Send -&gt; data_ freed
+                           // buf destroyed later -&gt; double free (SIGABRT)</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>class Buffer {
+public:
+    explicit Buffer(size_t n) : data_(std::make_unique&lt;uint8_t[]&gt;(n)), size_(n) {}
+    Buffer(Buffer&amp;&amp;) noexcept = default;            // movable
+    Buffer&amp; operator=(Buffer&amp;&amp;) noexcept = default;
+    Buffer(const Buffer&amp;) = delete;                 // or implement a deep copy
+    Buffer&amp; operator=(const Buffer&amp;) = delete;
+private:
+    std::unique_ptr&lt;uint8_t[]&gt; data_;
+    size_t size_;
+};
+// Even better (Rule of 0): std::vector&lt;uint8_t&gt; data_;</code></pre>
+<h3 id="c5-dangling-reference-and-string-view">C5. Dangling reference and <code>string_view</code></h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>const std::string&amp; GetName() { std::string n = BuildName(); return n; }  // dangling
+std::string_view Tag() { return std::string(&quot;radar&quot;) + &quot;_front&quot;; }      // temp dies
+auto&amp; first = GetConfig().items.front();  // GetConfig() returns by value -&gt; temp dies</code></pre>
+<p><b>Fix:</b> return by value (RVO makes it cheap), return <code>std::string</code> instead of <code>string_view</code> from temporaries, and bind the container to a named variable first. <code>-Wreturn-local-addr</code> and <code>-Wdangling-reference</code> (GCC 13) catch some of these.</p>
+<h3 id="c6-std-thread-destroyed-while-joinable">C6. <code>std::thread</code> destroyed while joinable</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void StartWorker() {
+    std::thread t([] { ProcessQueue(); });
+}   // t destroyed while joinable -&gt; std::terminate -&gt; SIGABRT</code></pre>
+<p><b>Core shows:</b> <code>std::thread::~thread</code> → <code>std::terminate</code> → <code>abort</code>. <b>Fix:</b> store the thread as a member and <code>join()</code> it in an ordered <code>Stop()</code>, or use C++20 <code>std::jthread</code> with a <code>stop_token</code>. Don&#x27;t call <code>detach()</code> on threads that touch objects that can be destroyed.</p>
+<h3 id="c7-throwing-from-a-destructor-or-noexcept">C7. Throwing from a destructor or <code>noexcept</code></h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>~Logger() { file_.Flush(); }   // Flush() throws on disk full -&gt; terminate
+void Publish() noexcept { Serialize(); }  // Serialize() may throw bad_alloc -&gt; terminate</code></pre>
+<p><b>Fix:</b> catch inside the destructor and log the error, or return an error code. Only mark functions <code>noexcept</code> when everything they call cannot throw, or catch internally. <b>Triage tip:</b> <code>std::terminate</code> in frame 2 or 3 of a SIGABRT core, together with <code>__cxa_throw</code> in the stack, identifies this pattern.</p>
+<h3 id="c8-static-initialisation-order">C8. Static initialisation order</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>// registry.cpp
+Registry g_registry;
+// plugin.cpp (different TU or .so)
+static bool registered = g_registry.Add(&quot;radar&quot;);   // g_registry may not be constructed yet</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>Registry&amp; GetRegistry() {
+    static Registry instance;   // constructed on first use, thread-safe since C++11
+    return instance;
+}
+static bool registered = GetRegistry().Add(&quot;radar&quot;);</code></pre>
+<h2 id="concurrency">Concurrency</h2>
+<h3 id="c9-abba-deadlock">C9. ABBA deadlock</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void Transfer(Account&amp; from, Account&amp; to, int amt) {
+    std::lock_guard&lt;std::mutex&gt; l1(from.m);
+    std::lock_guard&lt;std::mutex&gt; l2(to.m);     // T1: A-&gt;B, T2: B-&gt;A =&gt; deadlock
+    from.bal -= amt; to.bal += amt;
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>void Transfer(Account&amp; from, Account&amp; to, int amt) {
+    std::scoped_lock lk(from.m, to.m);        // deadlock-avoidance algorithm (C++17)
+    from.bal -= amt; to.bal += amt;
+}</code></pre>
+<p><b>How you&#x27;d prove it from a core:</b> two threads in <code>__lll_lock_wait</code>, where each one&#x27;s target mutex has <code>__owner</code> equal to the other&#x27;s LWP. See Part 3, D2.</p>
+<h3 id="c10-callback-invoked-while-holding-a-lock-re-entrancy-deadlo">C10. Callback invoked while holding a lock (re-entrancy deadlock)</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void EventHub::Publish(const Event&amp; e) {
+    std::lock_guard&lt;std::mutex&gt; lk(m_);
+    for (auto&amp; cb : callbacks_) cb(e);       // cb may call Subscribe()/Unsubscribe()
+}                                            // -&gt; locks m_ again -&gt; self-deadlock
+void EventHub::Unsubscribe(Id id) {
+    std::lock_guard&lt;std::mutex&gt; lk(m_);  callbacks_.erase(id);
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>void EventHub::Publish(const Event&amp; e) {
+    std::vector&lt;Callback&gt; snapshot;
+    {
+        std::lock_guard&lt;std::mutex&gt; lk(m_);
+        for (auto&amp; [id, cb] : callbacks_) snapshot.push_back(cb);
+    }
+    for (auto&amp; cb : snapshot) cb(e);         // no lock held during user code
+}</code></pre>
+<blockquote><p><b>Follow-up:</b> &quot;But then a callback might run after Unsubscribe() returned.&quot; Correct. If the caller requires that guarantee, add a generation counter or wait for in-flight calls to drain (a &quot;deferred unsubscribe&quot; pattern). Senior candidates point out this trade-off.</p></blockquote>
+<h3 id="c11-lost-wakeup-and-spurious-wakeup">C11. Lost wakeup and spurious wakeup</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>std::mutex m; std::condition_variable cv; std::queue&lt;Job&gt; q;
+void Producer(Job j) { q.push(j); cv.notify_one(); }          // push without lock
+void Consumer() {
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    cv.wait(lk);                                               // no predicate
+    auto j = q.front(); q.pop();                               // may be empty
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>void Producer(Job j) {
+    { std::lock_guard&lt;std::mutex&gt; lk(m); q.push(std::move(j)); }
+    cv.notify_one();
+}
+Job Consumer() {
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    cv.wait(lk, [] { return !q.empty(); });
+    Job j = std::move(q.front()); q.pop();
+    return j;
+}</code></pre>
+<h3 id="c12-data-race-on-a-stop-flag-and-publishing-with-the-wrong-m">C12. Data race on a &quot;stop&quot; flag, and publishing with the wrong memory order</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>bool running = true;                         // plain bool shared across threads
+void Worker() { while (running) DoWork(); }  // compiler may hoist the load -&gt; never stops
+void Stop()   { running = false; }
+
+Frame frame; std::atomic&lt;bool&gt; ready{false};
+void Writer() { frame = Capture(); ready.store(true, std::memory_order_relaxed); }
+void Reader() { if (ready.load(std::memory_order_relaxed)) Use(frame); } // stale frame on ARM</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>std::atomic&lt;bool&gt; running{true};
+void Writer() { frame = Capture(); ready.store(true, std::memory_order_release); }
+void Reader() { if (ready.load(std::memory_order_acquire)) Use(frame); }</code></pre>
+<p><b>Detection:</b> TSan reports the data race. The relaxed-ordering bug often only appears on the ARM target, which is weakly ordered, and never on x86.</p>
+<h3 id="c13-timeout-using-the-wall-clock">C13. Timeout using the wall clock</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>auto deadline = std::chrono::system_clock::now() + 500ms;
+while (!responseReceived) {
+    if (std::chrono::system_clock::now() &gt; deadline) return Error::kTimeout;
+    std::this_thread::sleep_for(1ms);
+}</code></pre>
+<p><b>Bug:</b> when gPTP or NTP steps the clock, timeouts fire too early (clock stepped forward) or hang for a long time (stepped backward). There&#x27;s also a busy-poll and a non-atomic flag. <b>Fix:</b> <code>steady_clock</code>, wait on a <code>condition_variable</code> with <code>wait_until(lk, deadline, pred)</code>, and make the flag atomic or protect it with the mutex.</p>
+<h3 id="c14-integer-wrap-in-millisecond-timers">C14. Integer wrap in millisecond timers</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>uint32_t nowMs();                                   // wraps every ~49.7 days
+bool Expired(uint32_t start, uint32_t timeoutMs) {
+    return nowMs() &gt; start + timeoutMs;             // breaks around the wrap
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>bool Expired(uint32_t start, uint32_t timeoutMs) {
+    return static_cast&lt;uint32_t&gt;(nowMs() - start) &gt;= timeoutMs;  // unsigned diff is wrap-safe
+}</code></pre>
+<blockquote><p>This is a classic &quot;fails only in a long-duration test&quot; defect (lab 30). Also mention signed <code>int</code> milliseconds, where overflow is UB, and mixing seconds with milliseconds at API boundaries.</p></blockquote>
+<h3 id="c15-design-question-a-thread-safe-bounded-queue-with-shutdow">C15. Design question: a thread-safe bounded queue with shutdown</h3>
+<div class="label good">FIXED CODE</div><pre class="good"><code>template &lt;typename T&gt;
+class BoundedQueue {
+public:
+    explicit BoundedQueue(size_t cap) : cap_(cap) {}
+
+    bool Push(T v) {                                   // false if shut down
+        std::unique_lock&lt;std::mutex&gt; lk(m_);
+        notFull_.wait(lk, [&amp;] { return q_.size() &lt; cap_ || closed_; });
+        if (closed_) return false;
+        q_.push_back(std::move(v));
+        lk.unlock();
+        notEmpty_.notify_one();
+        return true;
+    }
+
+    std::optional&lt;T&gt; Pop(std::chrono::milliseconds timeout) {
+        std::unique_lock&lt;std::mutex&gt; lk(m_);
+        if (!notEmpty_.wait_for(lk, timeout, [&amp;] { return !q_.empty() || closed_; }))
+            return std::nullopt;                       // timeout
+        if (q_.empty()) return std::nullopt;           // closed and drained
+        T v = std::move(q_.front());
+        q_.pop_front();
+        lk.unlock();
+        notFull_.notify_one();
+        return v;
+    }
+
+    void Close() {
+        { std::lock_guard&lt;std::mutex&gt; lk(m_); closed_ = true; }
+        notEmpty_.notify_all();
+        notFull_.notify_all();
+    }
+
+private:
+    std::mutex m_;
+    std::condition_variable notEmpty_, notFull_;
+    std::deque&lt;T&gt; q_;
+    size_t cap_;
+    bool closed_ = false;
+};</code></pre>
+<p><b>Discussion points interviewers look for:</b> predicates on every wait, notifying outside the lock, a defined shutdown, backpressure (blocking vs dropping the oldest, which suits sensor events), <code>wait_for</code> using <code>steady_clock</code> internally, and no allocation on the hot path if it&#x27;s needed for real time (use a ring buffer).</p>
+<h2 id="posix-and-systems-code">POSIX and Systems Code</h2>
+<h3 id="c16-fd-leak-on-an-error-path">C16. FD leak on an error path</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>int Connect(const char* path) {
+    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    sockaddr_un addr{}; addr.sun_family = AF_UNIX;
+    strcpy(addr.sun_path, path);                              // overflow risk
+    if (connect(fd, (sockaddr*)&amp;addr, sizeof(addr)) &lt; 0)
+        return -1;                                            // fd leaked
+    return fd;
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>class UniqueFd {
+public:
+    explicit UniqueFd(int fd = -1) : fd_(fd) {}
+    ~UniqueFd() { if (fd_ &gt;= 0) ::close(fd_); }
+    UniqueFd(UniqueFd&amp;&amp; o) noexcept : fd_(std::exchange(o.fd_, -1)) {}
+    UniqueFd&amp; operator=(UniqueFd&amp;&amp; o) noexcept {
+        if (this != &amp;o) { if (fd_ &gt;= 0) ::close(fd_); fd_ = std::exchange(o.fd_, -1); }
+        return *this;
+    }
+    UniqueFd(const UniqueFd&amp;) = delete;
+    UniqueFd&amp; operator=(const UniqueFd&amp;) = delete;
+    int get() const { return fd_; }
+    int release() { return std::exchange(fd_, -1); }
+private:
+    int fd_;
+};
+
+std::optional&lt;UniqueFd&gt; Connect(const std::string&amp; path) {
+    UniqueFd fd(::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0));
+    if (fd.get() &lt; 0) return std::nullopt;
+    sockaddr_un addr{};
+    addr.sun_family = AF_UNIX;
+    if (path.size() &gt;= sizeof(addr.sun_path)) return std::nullopt;   // bounds check
+    std::memcpy(addr.sun_path, path.c_str(), path.size() + 1);
+    if (::connect(fd.get(), reinterpret_cast&lt;sockaddr*&gt;(&amp;addr), sizeof(addr)) &lt; 0) {
+        LogError(&quot;connect(%s) failed: %s&quot;, path.c_str(), std::strerror(errno));
+        return std::nullopt;                                          // fd closed by RAII
+    }
+    return fd;
+}</code></pre>
+<h3 id="c17-partial-writes-and-eintr">C17. Partial writes and EINTR</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void SendAll(int fd, const uint8_t* buf, size_t len) {
+    write(fd, buf, len);                  // may write less, may fail with EINTR/EAGAIN
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>bool SendAll(int fd, const uint8_t* buf, size_t len) {
+    while (len &gt; 0) {
+        ssize_t n = ::send(fd, buf, len, MSG_NOSIGNAL);    // no SIGPIPE on closed peer
+        if (n &lt; 0) {
+            if (errno == EINTR) continue;
+            if (errno == EAGAIN || errno == EWOULDBLOCK) {   // non-blocking socket
+                pollfd p{fd, POLLOUT, 0};
+                if (::poll(&amp;p, 1, 1000) &lt;= 0) return false;  // timeout/error
+                continue;
+            }
+            return false;                                     // EPIPE, ECONNRESET, ...
+        }
+        buf += n; len -= static_cast&lt;size_t&gt;(n);
+    }
+    return true;
+}</code></pre>
+<h3 id="c18-unsafe-signal-handler">C18. Unsafe signal handler</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void OnTerm(int) {
+    LogInfo(&quot;shutting down&quot;);        // DLT/printf/malloc: not async-signal-safe
+    app-&gt;Shutdown();                 // takes mutexes -&gt; deadlock if signal hit inside lock
+    exit(0);                         // runs atexit/static dtors from signal context
+}</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>int main() {
+    sigset_t set;
+    sigemptyset(&amp;set);
+    sigaddset(&amp;set, SIGTERM);
+    sigaddset(&amp;set, SIGINT);
+    pthread_sigmask(SIG_BLOCK, &amp;set, nullptr);    // before creating any thread
+
+    App app;
+    app.Start();                                  // worker threads inherit the mask
+
+    int sig = 0;
+    sigwait(&amp;set, &amp;sig);                          // normal context: safe to log &amp; lock
+    LogInfo(&quot;signal %d received, stopping&quot;, sig);
+    app.Stop();                                   // ordered shutdown, joins threads
+    return 0;
+}</code></pre>
+<h3 id="c19-buffer-overflow-from-an-untrusted-length">C19. Buffer overflow from an untrusted length</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void OnMessage(const uint8_t* data, size_t len) {
+    Header h; std::memcpy(&amp;h, data, sizeof(h));          // len may be &lt; sizeof(h)
+    uint8_t payload[256];
+    std::memcpy(payload, data + sizeof(h), h.length);     // h.length from the wire!
+}</code></pre>
+<p><b>Fix:</b> validate <code>len &gt;= sizeof(Header)</code> and <code>h.length &lt;= len - sizeof(Header)</code>, and <code>h.length &lt;= sizeof(payload)</code>. Handle endianness (SOME/IP is big-endian, so use <code>ntohl</code>). Avoid casting the raw buffer to a struct (alignment and aliasing). <b>Detection:</b> ASan <code>stack-buffer-overflow</code>, or fuzzing with libFuzzer on the deserialiser.</p>
+<h2 id="adaptive-autosar-ara-code">Adaptive AUTOSAR (ara::) Code</h2>
+<h3 id="c20-ignoring-ara-core-result">C20. Ignoring <code>ara::core::Result</code></h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>auto kvs = ara::per::OpenKeyValueStorage(ara::core::InstanceSpecifier(&quot;App/Kvs&quot;)).Value();
+uint32_t odo = kvs-&gt;GetValue&lt;uint32_t&gt;(&quot;odometer&quot;).Value();   // missing key -&gt; terminate</code></pre>
+<div class="label good">FIXED CODE</div><pre class="good"><code>auto kvsRes = ara::per::OpenKeyValueStorage(ara::core::InstanceSpecifier(&quot;App/Kvs&quot;));
+if (!kvsRes) {
+    const auto&amp; e = kvsRes.Error();
+    logger_.LogError() &lt;&lt; &quot;KVS open failed:&quot; &lt;&lt; e.Domain().Name() &lt;&lt; e.Value() &lt;&lt; e.Message();
+    return EnterDegradedMode();
+}
+auto kvs = std::move(kvsRes).Value();
+uint32_t odo = kvs-&gt;GetValue&lt;uint32_t&gt;(&quot;odometer&quot;).ValueOr(0u);
+// After SetValue(...): kvs-&gt;SyncToStorage() so values survive power loss</code></pre>
+<h3 id="c21-reporting-krunning-too-late-and-ignoring-sigterm">C21. Reporting kRunning too late, and ignoring SIGTERM</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>int main() {
+    ara::core::Initialize();
+    LoadMaps();                        // 20 s of initialisation
+    ConnectAllServices();              // blocks until every service is found
+    ara::exec::ExecutionClient ec;
+    ec.ReportExecutionState(ara::exec::ExecutionState::kRunning);  // too late
+    while (true) Process();            // never exits on SIGTERM
+}</code></pre>
+<p><b>Field symptom:</b> EM reports a startup timeout and kills the process (SIGKILL, no core), or the function group transition fails. On shutdown EM waits for its termination timeout, then sends SIGKILL, so the persistency data isn&#x27;t synced.</p>
+<div class="label good">FIXED CODE</div><pre class="good"><code>int main() {
+    if (!ara::core::Initialize()) return EXIT_FAILURE;
+    BlockTermSignals();                             // see C18
+    ara::exec::ExecutionClient ec;
+    App app;
+    app.InitMinimal();                              // bounded, fast
+    ec.ReportExecutionState(ara::exec::ExecutionState::kRunning);
+    app.StartAsync();                               // heavy init and StartFindService async
+    WaitForTermSignal();
+    app.Stop();                                     // StopOfferService, unsubscribe, join, SyncToStorage
+    ara::core::Deinitialize();
+    return EXIT_SUCCESS;
+}</code></pre>
+<h3 id="c22-ara-com-race-between-the-find-callback-and-the-receive-h">C22. ara::com: race between the find callback and the receive handler</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>std::unique_ptr&lt;RadarProxy&gt; proxy_;
+void OnFind(ara::com::ServiceHandleContainer&lt;RadarProxy::HandleType&gt; h, ara::com::FindServiceHandle) {
+    proxy_.reset();                                       // runs on middleware thread A
+    if (!h.empty()) {
+        proxy_ = std::make_unique&lt;RadarProxy&gt;(h[0]);
+        proxy_-&gt;Objects.SetReceiveHandler([this] { OnObjects(); });
+        proxy_-&gt;Objects.Subscribe(1);                     // too small for bursts
+    }
+}
+void OnObjects() {                                        // runs on middleware thread B
+    proxy_-&gt;Objects.GetNewSamples([](auto s) { Fuse(*s); });   // proxy_ may be reset now
+}</code></pre>
+<p><b>Symptoms:</b> a crash in <code>OnObjects()</code> when the provider restarts, because the proxy is destroyed concurrently. Also dropped events under load because <code>maxSampleCount = 1</code>.</p>
+<p><b>Fix:</b></p>
+<ul><li>Protect <code>proxy_</code> with a mutex, or own it as a <code>shared_ptr</code> and copy it under the lock before use.</li><li>Call <code>UnsetReceiveHandler()</code> and <code>Unsubscribe()</code> before resetting the proxy.</li><li>Size <code>Subscribe(N)</code> for the worst-case burst between drains.</li><li>Keep the receive handler short: copy the data and hand it to a worker, with no blocking calls.</li><li>Don&#x27;t create a new proxy if the same handle is already in use. Check <code>h[0] == proxy_-&gt;GetHandle()</code>.</li></ul>
+<h3 id="c23-blocking-on-a-method-future-in-an-event-handler">C23. Blocking on a method Future in an event handler</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void OnObjects() {                                  // middleware dispatch thread
+    auto f = calib_-&gt;GetCalibration();              // ara::com method -&gt; Future
+    auto r = f.get();                               // blocks dispatcher; response may need
+}                                                   // the same thread -&gt; deadlock/timeout</code></pre>
+<p><b>Fix:</b> use <code>f.then(...)</code> (vendor-dependent), or post the work to your own executor, or call <code>wait_for</code> with a bounded timeout on a non-dispatcher thread. Always check <code>GetResult()</code> for errors such as a lost service or timeout.</p>
+<h3 id="c24-phm-checkpoint-reported-from-the-wrong-place">C24. PHM checkpoint reported from the wrong place</h3>
+<div class="label bad">BUGGY CODE</div><pre class="bad"><code>void MainLoop() {
+    while (running_) {
+        supervised_.ReportCheckpoint(Checkpoints::kAlive);   // reported BEFORE the work
+        auto job = queue_.Pop();                             // can block forever
+        Process(job);
+    }
+}</code></pre>
+<p><b>Why it&#x27;s wrong:</b> if <code>Pop()</code> blocks forever, alive supervision correctly fails. But if <code>Process()</code> is slow, the checkpoint pattern still looks healthy while the real work misses its deadline. Put checkpoints at <b>meaningful progress points</b> (start and end of a processing cycle for deadline supervision), use timeouts on blocking calls, and make sure the configured alive or deadline windows match real timing measured on the target under load.</p><h1 id="part-3-debugging-walkthroughs-with-tool-output">Part 3 — Debugging Walkthroughs with Tool Output</h1>
+<p>Each walkthrough is a common interview prompt: &quot;Here is the evidence. What do you do, and what do you conclude?&quot; Practise saying the reasoning out loud.</p>
+<h2 id="d1-cross-architecture-core-analysis-arm-core-on-an-x86-host">D1. Cross-architecture core analysis (ARM core on an x86 host)</h2>
+<p><b>Prompt:</b> <code>radar_fusion</code> crashed on the AArch64 ECU. You have <code>core.radar_fusion.1873</code>, the release <code>rel-4.2.1</code> artifacts, and the debug archive.</p>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ readelf -n /archive/rel-4.2.1/bin/radar_fusion | grep &quot;Build ID&quot;
+    Build ID: 3f9a1c0e7b52d4a8e61f0c9b2d7e4a1f6c3b8e20
+$ eu-unstrip -n --core=core.radar_fusion.1873 | head -3     # build IDs recorded in the core
+0x5581a00000+0x52000 3f9a1c0e7b52d4a8e61f0c9b2d7e4a1f6c3b8e20@0x5581a00238 . - /opt/apps/radar_fusion/bin/radar_fusion
+0x7f8b500000+0x1a4000 9c1e...@0x7f8b500270 . - /usr/lib/libc.so.6</code></pre>
+<p><b>Step 1, check that the artifacts match.</b> The build IDs are the same, so the symbols can be trusted.</p>
+<div class="label code">CODE</div><pre class="code"><code>$ gdb-multiarch -q
+(gdb) set sysroot /opt/sdk/sysroots/aarch64-ecu-rel-4.2.1
+(gdb) set debug-file-directory /archive/rel-4.2.1/debug
+(gdb) file /archive/rel-4.2.1/bin/radar_fusion
+(gdb) core-file core.radar_fusion.1873</code></pre>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>Core was generated by `/opt/apps/radar_fusion/bin/radar_fusion --config /etc/rf.json&#x27;.
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x0000005581a2c3f0 in fusion::TrackManager::Update (this=0x7f80003a10, obj=...)
+    at track_manager.cpp:142
+142         tracks_[obj.id]-&gt;Merge(obj);
+[Current thread is 1 (Thread 0x7f8b7fe1c0 (LWP 1880))]
+
+(gdb) info sharedlibrary
+From                To                  Syms Read   Shared Object Library
+0x0000007f8b5201c0  0x0000007f8b66a2e4  Yes         /opt/sdk/.../usr/lib/libc.so.6
+0x0000007f8b8a1040  0x0000007f8b9c3a10  Yes         /opt/sdk/.../usr/lib/libara_com.so.4
+(no &quot;(*)&quot; markers =&gt; all libraries have debug info)
+
+(gdb) p $_siginfo._sifields._sigfault.si_addr
+$1 = (void *) 0x10
+(gdb) x/i $pc
+=&gt; 0x5581a2c3f0 &lt;fusion::TrackManager::Update+64&gt;:  ldr  x1, [x0, #16]
+(gdb) p/x $x0
+$2 = 0x0
+(gdb) p obj.id
+$3 = 4711
+(gdb) p tracks_.size()
+$4 = 12
+(gdb) p tracks_[4711]
+$5 = std::shared_ptr&lt;fusion::Track&gt; (empty) = {get() = 0x0}
+(gdb) bt
+#0  fusion::TrackManager::Update (...) at track_manager.cpp:142
+#1  fusion::FusionNode::OnRadarObjects () at fusion_node.cpp:88
+#2  std::function&lt;void()&gt;::operator() () ...
+#3  ara::com::internal::EventDispatcher::Dispatch (...) at dispatcher.cpp:211</code></pre>
+<p><b>Reasoning:</b></p>
+<ul><li>The fault address <code>0x10</code> is small, which means a <b>null pointer plus a member offset of 16</b>. The register confirms it: <code>x0 = 0</code>, and the faulting instruction loads <code>[x0 + 16]</code>.</li><li><code>tracks_</code> is a <code>std::map&lt;id, shared_ptr&lt;Track&gt;&gt;</code>. <code>operator[]</code> on an id that doesn&#x27;t exist **inserts an empty <code>shared_ptr</code>**, which is then dereferenced.</li><li><b>Root cause (confirmed):</b> an event arrived for an object id that hasn&#x27;t been registered. That happens after a provider restart, when ids are reset.</li><li><b>Fix:</b> use <code>find()</code> and handle the unknown id (create a track or drop the object with a log). Add a unit test with an unknown id and a provider-restart test.</li></ul>
+<blockquote><p><b>Point to make:</b> check that the build IDs match <i>before</i> trusting any line number. Also print the signal fault address, because a small value like <code>0x10</code> immediately points to a null pointer plus an offset.</p></blockquote>
+<h2 id="d2-deadlock-from-a-hung-process-dump">D2. Deadlock from a hung-process dump</h2>
+<p><b>Prompt:</b> <code>diag_gateway</code> stopped responding, and PHM alive supervision failed shortly afterwards. Someone ran <code>gcore</code> before the recovery action.</p>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>(gdb) thread apply all bt 6
+
+Thread 4 (LWP 2212): #0 epoll_wait ()            #1 Reactor::Run () ...        &lt;- idle, normal
+Thread 3 (LWP 2211):
+#0  __lll_lock_wait (futex=0x55d0c2a1e0, private=0) at lowlevellock.c:52
+#1  pthread_mutex_lock ()
+#2  std::mutex::lock (this=0x55d0c2a1e0)
+#3  SessionRegistry::Remove (this=0x55d0c2a1c0, id=17) at session_registry.cpp:51
+#4  Session::Close (this=0x55d0c40a00) at session.cpp:77            &lt;- holds Session::m_
+Thread 2 (LWP 2210):
+#0  __lll_lock_wait (futex=0x55d0c40a18, private=0)
+#1  pthread_mutex_lock ()
+#2  std::mutex::lock (this=0x55d0c40a18)
+#3  Session::OnTimeout (this=0x55d0c40a00) at session.cpp:120
+#4  SessionRegistry::ExpireAll (this=0x55d0c2a1c0) at session_registry.cpp:88   &lt;- holds registry m_
+
+(gdb) thread 3
+(gdb) frame 3
+(gdb) p mtx_._M_mutex.__data.__owner
+$1 = 2210           # registry mutex owned by Thread 2
+(gdb) thread 2
+(gdb) frame 3
+(gdb) p m_._M_mutex.__data.__owner
+$2 = 2211           # session mutex owned by Thread 3</code></pre>
+<p><b>Conclusion:</b> an ABBA deadlock. <code>ExpireAll</code> takes the registry lock and then a session lock. <code>Close</code> takes a session lock and then the registry lock. PHM failing was the <b>effect</b>, not the cause. <b>Fix:</b> in <code>ExpireAll</code>, collect the expired sessions while holding the registry lock, release it, then call <code>OnTimeout</code>. Or define a single lock order. <b>Validation:</b> a stress test with concurrent close and expiry under TSan (which also reports lock-order inversions).</p>
+<h2 id="d3-reading-an-asan-report">D3. Reading an ASan report</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>==1873==ERROR: AddressSanitizer: heap-use-after-free on address 0x606000012340 at pc 0x55... 
+READ of size 8 at 0x606000012340 thread T3
+    #0 RadarClient::Poll() radar_client.cpp:41
+    #1 Timer::Worker() timer.cpp:88
+0x606000012340 is located 16 bytes inside of 56-byte region [0x606000012330,0x606000012368)
+freed by thread T0 here:
+    #0 operator delete(void*)
+    #1 std::default_delete&lt;RadarClient&gt;::operator() ...
+    #2 Application::Reconfigure() application.cpp:203
+previously allocated by thread T0 here:
+    #0 operator new(unsigned long)
+    #1 Application::Start() application.cpp:150</code></pre>
+<p><b>Read it like this:</b> <i>what</i> went wrong (UAF, read of 8 bytes), <i>where</i> it was used (thread T3, <code>Poll</code>), <i>who freed it</i> (T0, during <code>Reconfigure</code>), and <i>who allocated it</i>. The free and the use are on different threads, so this is a <b>lifetime race</b>. The fix is coding question C1. Note that ASan must be applied at both compile <b>and</b> link time, with <code>-fno-omit-frame-pointer</code> for good stacks.</p>
+<h2 id="d4-symbolising-a-stripped-crash-address-by-hand-load-bias">D4. Symbolising a stripped crash address by hand (load bias)</h2>
+<p><b>Prompt:</b> a field crash log from a stripped image gives you only this:</p>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>signal 11 (SIGSEGV), fault addr 0x0000000000000008
+pc 0x0000007f8a3c51a4  lr 0x0000007f8a3c4f10
+maps:
+7f8a3a0000-7f8a3b0000 r--p 00000000 b3:02 1234  /usr/lib/libradar.so.2
+7f8a3b0000-7f8a3d2000 r-xp 00010000 b3:02 1234  /usr/lib/libradar.so.2
+7f8a3e1000-7f8a3e3000 rw-p 00031000 b3:02 1234  /usr/lib/libradar.so.2</code></pre>
+<p><b>Steps:</b></p>
+<ol><li>Load base = start of the mapping with file offset 0: <code>0x7f8a3a0000</code>.</li><li>ELF-relative PC = <code>0x7f8a3c51a4 - 0x7f8a3a0000 = 0x251a4</code>. LR = <code>0x7f8a3c4f10 - 0x7f8a3a0000 = 0x24f10</code>.</li><li>Check that the debug file matches the deployed library&#x27;s build ID, then symbolise:</li></ol>
+<div class="label code">CODE</div><pre class="code"><code>$ addr2line -f -C -i -e /archive/rel-4.2.1/debug/libradar.so.2.debug 0x251a4 0x24f10
+radar::Decoder::ParseObject(radar::RawFrame const&amp;)
+/src/radar/decoder.cpp:233
+radar::Decoder::OnFrame(radar::RawFrame const&amp;)
+/src/radar/decoder.cpp:198</code></pre>
+<blockquote><p><b>Common mistakes:</b> passing the raw runtime address to <code>addr2line</code>, using a debug file from a different build, and forgetting <code>-i</code>, which leaves out the inlined frames. For AArch64, the LR usually points to the instruction <i>after</i> the call, so subtract 4 when you want the call line itself.</p></blockquote>
+<h2 id="d5-missing-library-and-undefined-symbol-at-startup">D5. Missing library and undefined symbol at startup</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ /opt/apps/hmi_bridge/bin/hmi_bridge
+/opt/apps/hmi_bridge/bin/hmi_bridge: error while loading shared libraries:
+    libsomeip_binding.so.3: cannot open shared object file: No such file or directory
+
+$ readelf -d hmi_bridge | grep -E &quot;NEEDED|RUNPATH&quot;
+ 0x0000000000000001 (NEEDED)   Shared library: [libsomeip_binding.so.3]
+ 0x000000000000001d (RUNPATH)  Library runpath: [$ORIGIN/../lib]
+$ ls /opt/apps/hmi_bridge/lib/
+libsomeip_binding.so.2  libsomeip_binding.so.2.7.1      &lt;- image ships v2, app built for v3</code></pre>
+<p><b>Conclusion:</b> the application was built against SDK v3 but deployed on an image with v2. This is a package or version mismatch, not a code bug. The fix is in the integration (deliver the matching package), plus a CI check that compares the <code>NEEDED</code> entries with the image manifest.</p>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ ./hmi_bridge
+symbol lookup error: ./hmi_bridge: undefined symbol:
+    _ZN3ara3com7someip9Transport4SendERKSt6vectorIhSaIhEEj
+$ echo _ZN3ara3com7someip9Transport4SendERKSt6vectorIhSaIhEEj | c++filt
+ara::com::someip::Transport::Send(std::vector&lt;unsigned char&gt; const&amp;, unsigned int)
+$ nm -D -C --defined-only /usr/lib/libara_someip.so | grep &quot;Transport::Send&quot;
+ara::com::someip::Transport::Send(std::vector&lt;unsigned char&gt; const&amp;, unsigned short)</code></pre>
+<p><b>Conclusion:</b> the deployed library&#x27;s ABI differs (the parameter changed from <code>unsigned int</code> to <code>unsigned short</code>). That&#x27;s a header and library version mismatch between the SDK and the image. <code>LD_DEBUG=symbols,bindings</code> confirms which library the loader searched.</p>
+<h2 id="d6-fd-exhaustion-investigation">D6. FD exhaustion investigation</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ cat /proc/2350/limits | grep &quot;open files&quot;
+Max open files            1024                 1024                 files
+$ ls /proc/2350/fd | wc -l
+1021
+$ ls -l /proc/2350/fd | awk &#x27;{print $NF}&#x27; | sed &#x27;s/[0-9]*]$//&#x27; | sort | uniq -c | sort -rn
+    988 socket:[
+     21 /var/log/...
+      9 pipe:[
+$ ss -tanp | grep &quot;pid=2350&quot; | awk &#x27;{print $1}&#x27; | sort | uniq -c
+    981 CLOSE-WAIT</code></pre>
+<p><b>Reasoning:</b> almost all of the FDs are sockets in <b>CLOSE-WAIT</b>. That means the <i>peer</i> closed the connection but our process never called <code>close()</code>. Look for the code path that handles <code>read() == 0</code> or <code>ECONNRESET</code> and doesn&#x27;t close the socket, typically a reconnect loop. <b>Validation:</b> after the fix, the FD count stays flat over a 12-hour reconnect stress test.</p>
+<h2 id="d7-memory-growth-leak-or-not">D7. Memory growth: leak or not?</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ for i in $(seq 1 6); do grep -E &quot;^(Rss|Pss|Anonymous)&quot; /proc/2401/smaps_rollup | tr &#x27;\n&#x27; &#x27; &#x27;; echo; sleep 600; done
+Rss: 182340 kB Pss: 160220 kB Anonymous: 141020 kB
+Rss: 196880 kB Pss: 174760 kB Anonymous: 155560 kB
+Rss: 211420 kB Pss: 189300 kB Anonymous: 170100 kB      # +14.5 MB / 10 min, linear
+$ pmap -x 2401 | sort -k3 -n | tail -3
+00005601d2a00000  152340  151980  151980 rw---   [ anon ]      &lt;- heap region growing</code></pre>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ heaptrack --pid 2401   # on dev target, then heaptrack_print
+PEAK MEMORY CONSUMERS
+148.20MB peak memory consumed over 1203455 calls from
+    std::vector&lt;ObjectSample&gt;::_M_realloc_insert
+    fusion::History::Append(ObjectSample const&amp;)    history.cpp:34
+    fusion::FusionNode::OnRadarObjects()             fusion_node.cpp:91</code></pre>
+<p><b>Conclusion:</b> it&#x27;s <b>unbounded growth</b> (a history buffer with no limit), not a leak in the strict sense, since the memory is still reachable. <b>Fix:</b> a bounded ring buffer sized to the requirement. <b>Validation:</b> RSS stays flat after warm-up over a 24-hour run.</p>
+<h2 id="d8-a-thread-at-100-cpu">D8. A thread at 100% CPU</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>$ top -H -p 2501 -b -n1 | head -12
+  PID USER  PR  NI  S  %CPU  COMMAND
+ 2507 app   20   0  R  99.7  someip_rx
+$ perf top -t 2507
+  41.2%  libc.so.6        [.] __poll
+  30.8%  libsomeip.so     [.] Receiver::PollOnce
+  12.1%  [kernel]         [k] do_sys_poll</code></pre>
+<p><b>Reasoning:</b> the thread is in <code>poll</code> constantly but doing no work, so <code>poll</code> keeps returning immediately. Two common causes: the timeout is 0, or an FD stays readable because it is at EOF or in an error state (<code>POLLHUP</code>/<code>POLLERR</code>) and the code never handles or removes it. Get the poll arguments in GDB with <code>p *fds@nfds</code> and check <code>revents</code>. <b>Fix:</b> handle <code>POLLHUP</code>/<code>POLLERR</code> by closing the FD and reconnecting with backoff.</p>
+<h2 id="d9-some-ip-sd-analysis-in-wireshark">D9. SOME/IP-SD analysis in Wireshark</h2>
+<p><b>Capture:</b> <code>tcpdump -i eth0.10 -s 0 -w sd.pcap udp port 30490 or host 10.0.10.21</code></p>
+<table><tr><th>Display filter</th><th>Purpose</th></tr><tr><td><code>someipsd</code></td><td>All service discovery traffic</td></tr><tr><td><code>someipsd.entry.type == 0x01</code></td><td>OfferService (TTL 0 = StopOffer)</td></tr><tr><td><code>someipsd.entry.type == 0x00</code></td><td>FindService</td></tr><tr><td><code>someipsd.entry.type == 0x06</code></td><td>SubscribeEventgroup (TTL 0 = Stop)</td></tr><tr><td><code>someipsd.entry.type == 0x07</code></td><td>SubscribeEventgroupAck (TTL 0 = Nack)</td></tr><tr><td><code>someip.serviceid == 0x1234</code></td><td>Traffic for one service</td></tr><tr><td><code>someip.returncode != 0</code></td><td>Error responses</td></tr></table>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>No.  Time      Source       Dest          Info
+ 12  3.0012    10.0.10.21   224.244.224.245  SOME/IP-SD Offer  Service 0x1234 Inst 0x0001 Maj 1 TTL 3
+ 13  3.0410    10.0.10.30   224.244.224.245  SOME/IP-SD Find   Service 0x1234 Inst 0xFFFF Maj 2</code></pre>
+<p><b>Conclusion:</b> the provider offers <b>major version 1</b> and the consumer looks for <b>major version 2</b>, so a match is impossible. This is a manifest or interface version mismatch, and the owner is integration or ARXML. No code changes are needed.</p>
+<h2 id="d10-catching-memory-corruption-with-a-hardware-watchpoint">D10. Catching memory corruption with a hardware watchpoint</h2>
+<div class="label code">CODE</div><pre class="code"><code>(gdb) break Config::Load
+(gdb) run
+(gdb) p &amp;cfg-&gt;limits.maxObjects
+$1 = (uint32_t *) 0x5555557a3c48
+(gdb) watch -l cfg-&gt;limits.maxObjects
+Hardware watchpoint 2: -location cfg-&gt;limits.maxObjects
+(gdb) continue
+Hardware watchpoint 2: -location cfg-&gt;limits.maxObjects
+Old value = 64
+New value = 1094795585          # 0x41414141 =&gt; someone wrote ASCII &#x27;AAAA&#x27;
+0x00005555555612e4 in Parser::CopyName (dst=0x5555557a3c38 ..., src=...) at parser.cpp:57
+57          strcpy(dst, src);</code></pre>
+<p><b>Conclusion:</b> <code>CopyName</code> overflows a 16-byte name field into the neighbouring <code>limits</code> struct. The watchpoint catches the culprit at the moment of the write, while the crash would have happened much later in <code>ObjectPool</code>. Fix it with a bounded copy and length validation.</p>
+<h2 id="d11-reconstructing-a-corrupted-stack-aarch64">D11. Reconstructing a corrupted stack (AArch64)</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>(gdb) bt
+#0  0x4141414141414141 in ?? ()
+#1  0x0000000000000000 in ?? ()
+(gdb) info symbol $lr
+fusion::Serializer::WriteHeader(...) + 92 in section .text
+(gdb) x/16gx $sp
+0x7f8b7fd9a0: 0x4141414141414141 0x4141414141414141
+0x7f8b7fd9b0: 0x4141414141414141 0x0000005581a2d0c4
+(gdb) info symbol 0x0000005581a2d0c4
+fusion::Serializer::Serialize(...) + 312 in section .text</code></pre>
+<p><b>Reasoning:</b> the PC is a pattern value, so a return address on the stack was overwritten (a stack buffer overflow), and the function returned into garbage. <code>$lr</code> and the valid code addresses left in the stack dump rebuild the chain: <code>Serialize</code> called <code>WriteHeader</code>, which overflowed a local buffer. Confirm it with an ASan build, which will report <code>stack-buffer-overflow</code>, or with <code>-fstack-protector-strong</code>, which leads to <code>__stack_chk_fail</code>.</p>
+<h2 id="d12-remote-live-debugging-with-gdbserver">D12. Remote live debugging with gdbserver</h2>
+<div class="label code">CODE</div><pre class="code"><code># Target (approved dev ECU, PHM supervision relaxed for this process)
+$ gdbserver --attach :2345 $(pidof radar_fusion)
+
+# Host
+$ gdb-multiarch -q
+(gdb) set sysroot /opt/sdk/sysroots/aarch64-ecu-rel-4.2.1
+(gdb) file /archive/rel-4.2.1/bin/radar_fusion
+(gdb) target remote 10.0.10.21:2345
+(gdb) set non-stop on          # only stop threads you inspect (if supported)
+(gdb) info threads
+(gdb) thread apply all bt 5
+(gdb) generate-core-file /tmp/radar_live.core
+(gdb) detach</code></pre>
+<blockquote><p><b>Safety:</b> attaching stops threads, which can trigger PHM, the watchdog or EM restarts. Get approval, prefer <code>gcore</code> for a short stop, and never do this on an operational vehicle.</p></blockquote>
+<h2 id="d13-reading-a-threadsanitizer-report">D13. Reading a ThreadSanitizer report</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>WARNING: ThreadSanitizer: data race (pid=3101)
+  Write of size 8 at 0x7b0c00000f30 by thread T2:
+    #0 StatsCollector::Reset() stats.cpp:44
+  Previous read of size 8 at 0x7b0c00000f30 by thread T1:
+    #0 StatsCollector::Report() stats.cpp:61
+  Location is heap block of size 64 at 0x7b0c00000f00 allocated by main thread
+  Thread T2 (tid=3105) created by main thread at: ... Watchdog::Start()</code></pre>
+<p><b>Reasoning:</b> a non-atomic counter is reset by the watchdog thread and read by the reporter thread with no common lock. Fix with <code>std::atomic&lt;uint64_t&gt;</code> (for a standalone counter) or a mutex if several fields must stay consistent. TSan reports races on code paths that actually ran, so stress tests have to exercise both paths.</p>
+<h2 id="d14-boot-failure-from-the-serial-console">D14. Boot failure from the serial console</h2>
+<div class="label out">OUTPUT / EVIDENCE</div><pre class="out"><code>U-Boot 2023.04 ... Booting slot B
+Starting kernel ...
+[    2.814] EXT4-fs (mmcblk0p5): mounted filesystem with ordered data mode
+[    3.120] EXT4-fs error (device mmcblk0p7): ext4_lookup: deleted inode referenced: 4123
+[    3.122] EXT4-fs (mmcblk0p7): Remounting filesystem read-only
+[    5.402] em[412]: Starting function group MachineFG -&gt; Startup
+[    5.890] em[412]: process per_service failed: exit code 1
+[    5.891] em[412]: dependency per_service not running; skipping radar_fusion</code></pre>
+<p><b>Reasoning:</b> the first abnormal event is the <b>EXT4 error on the data partition at 3.120 s</b>, which forced a read-only remount. <code>per_service</code> then can&#x27;t write, exits, and everything that depends on it is skipped. The EM messages are <i>effects</i>. Owner: the platform or storage team. Investigate an unclean shutdown or power loss, the fsck policy, and flash health. Do <b>not</b> start by debugging <code>radar_fusion</code>.</p><h1 id="part-4-scenario-based-triage-questions-labs-01-30">Part 4 — Scenario-Based Triage Questions (Labs 01–30)</h1>
+<p>Each scenario follows the same answer structure. <b>Practise answering in under 3 minutes</b>, then go deeper when the interviewer asks.</p>
+<h2 id="crash-and-memory-labs-01-05">Crash and Memory (Labs 01–05)</h2>
+<h3 id="s1-lab-01-intermittent-sigsegv-in-a-fusion-component-about-o">S1. Lab 01 — Intermittent SIGSEGV in a fusion component, about once per day</h3>
+<ul><li><b>First evidence:</b> core file plus exact binaries and debug files (check build IDs), the DLT log from the 60 s before the crash, and the uptime and workload at the time.</li><li><b>Analysis:</b> signal and fault address, crashing thread, <code>thread apply all bt</code>. Is another thread destroying or changing the same object?</li><li><b>Common root causes:</b> a lifetime race in a callback (UAF), an iterator invalidated by another thread, a null from <code>map::operator[]</code> or a failed lookup, an unchecked <code>Result</code>.</li><li><b>Proof:</b> ASan or TSan build plus stress test. Shrink the race window with injected delays until it reproduces in minutes instead of a day.</li><li><b>Fix and validation:</b> fix the ownership or locking, run the stress loop overnight, and add a unit test for the exact interleaving.</li></ul>
+<h3 id="s2-lab-02-process-dies-with-sigabrt-at-startup-after-a-libra">S2. Lab 02 — Process dies with SIGABRT at startup after a library update</h3>
+<ul><li><b>Look at frames 0–5:</b> <code>abort</code> ← <code>std::terminate</code> ← <code>__cxa_throw</code> (uncaught exception), or <code>abort</code> ← <code>__libc_message</code> / <code>malloc_printerr</code> (heap corruption detected), or <code>__assert_fail</code> (assertion).</li><li><b>After a library update:</b> suspect an ABI mismatch (a struct layout changed, so the heap is corrupted or a vtable mismatches), or a new exception thrown by a changed API.</li><li><b>Isolate:</b> run the old library with the new app and the reverse; compare <code>nm -D</code> output; check header and library versions in the SDK and the image.</li><li><b>Fix:</b> rebuild against the matching SDK and add a CI check for SDK/image consistency.</li></ul>
+<h3 id="s3-lab-03-memory-grows-continuously-ecu-restarts-after-about">S3. Lab 03 — Memory grows continuously; ECU restarts after about 3 days</h3>
+<ul><li><b>Measure first:</b> PSS/RSS trend per process (which process?), then <code>pmap</code> (which region?), then the growth rate and how it relates to load (events per second, reconnects).</li><li><b>Classify:</b> leak (unreachable), unbounded container, cache or event queue that&#x27;s never drained, <code>shared_ptr</code> cycle, fragmentation (grows and then levels off).</li><li><b>Tools:</b> Heaptrack or an LSan build on the dev target; compare snapshots at T0 and T+1h.</li><li><b>Escalation chain to explain:</b> the leak causes OOM, OOM kills the wrong process, PHM or SM triggers recovery, and the ECU resets. The reset is the effect, not the cause.</li><li><b>Validation:</b> a 72-hour run with RSS flat after warm-up, plus a long-duration resource monitor in CI.</li></ul>
+<h3 id="s4-lab-04-crash-inside-free-malloc-corrupted-top-size">S4. Lab 04 — Crash inside <code>free()</code> / <code>malloc(): corrupted top size</code></h3>
+<ul><li><b>Key insight:</b> the crash site is the <i>victim</i>. The overflow happened earlier.</li><li><b>Approach:</b> ASan build (fastest), or Valgrind on a host build, or watchpoints on the corrupted chunk, or <code>MALLOC_CHECK_=3</code> / <code>GLIBC_TUNABLES=glibc.malloc.check=3</code> for earlier detection.</li><li><b>Typical causes:</b> an off-by-one in a deserialiser, <code>memcpy</code> with a length taken from the wire, writing through a pointer after <code>realloc</code>, a double free.</li><li><b>Hardening:</b> bounds-checked parsing, fuzzing of message parsers, <code>-D_FORTIFY_SOURCE=2</code>.</li></ul>
+<h3 id="s5-lab-05-application-freezes-phm-alive-supervision-fails-th">S5. Lab 05 — Application freezes; PHM alive supervision fails, then recovery restarts it</h3>
+<ul><li><b>Before the restart:</b> if you&#x27;re allowed, capture <code>gcore</code> or configure recovery to dump first. Otherwise rely on a watchdog-triggered dump and the PHM logs.</li><li><b>Analysis:</b> <code>thread apply all bt</code>, the mutex owners, and the wait-for graph (Part 3, D2).</li><li><b>Also consider:</b> blocking I/O in the supervised thread, a blocking <code>Future::get()</code> on the dispatcher thread, or starvation by a higher-priority thread rather than a true deadlock.</li><li><b>Key message:</b> the PHM failure is the <i>detector</i>, not the root cause. Fix the locking and keep the supervision windows.</li></ul>
+<h2 id="runtime-and-loading-labs-06-10">Runtime and Loading (Labs 06–10)</h2>
+<h3 id="s6-lab-06-one-process-at-100-cpu-other-functions-get-sluggis">S6. Lab 06 — One process at 100% CPU, other functions get sluggish</h3>
+<ul><li><code>top -H</code> gives the hot thread, <code>perf top -t</code> or repeated backtraces give the function, and GDB gives the loop condition.</li><li><b>Causes:</b> busy loop on <code>EAGAIN</code>, <code>poll(0)</code>, a <code>POLLHUP</code> that&#x27;s never handled, a reconnect with no backoff, a log storm, a spin lock, a livelock.</li><li><b>Impact analysis:</b> if it&#x27;s SCHED_FIFO, it can starve everything below its priority. Check <code>chrt -p</code>, and look for PHM failures in <i>other</i> processes, which are a side effect.</li><li><b>Fix:</b> handle the event correctly and add backoff, limit the CPU with cgroups or resource groups, and add a CPU budget alarm.</li></ul>
+<h3 id="s7-lab-07-process-disappears-without-a-core-em-shows-termina">S7. Lab 07 — Process disappears without a core; EM shows &quot;terminated by signal 9&quot;</h3>
+<ul><li><b>SIGKILL never produces a core.</b> Possible senders: the kernel OOM killer (<code>dmesg</code>), EM after a termination timeout (EM log), PHM or SM recovery (PHM log), or an operator or script.</li><li><b>If it&#x27;s OOM:</b> find the process that grew (it may not be the victim), check <code>oom_score_adj</code> and the cgroup <code>memory.max</code>.</li><li><b>If it&#x27;s EM:</b> did the app ignore SIGTERM or take too long to shut down? See coding question C21.</li></ul>
+<h3 id="s8-lab-08-application-fails-to-start-after-deployment-nothin">S8. Lab 08 — Application fails to start after deployment; nothing in its own logs</h3>
+<ul><li>If it doesn&#x27;t log at all, it failed before <code>main()</code> or before logging was set up. Check the EM log for the exit code or signal, and the loader errors on stderr (redirected where?).</li><li><b>Checklist:</b> binary present and executable (<code>noexec</code> mount?), correct architecture (<code>file</code>), loader and libraries (<code>ldd</code> equivalent, <code>LD_DEBUG</code>), manifest arguments, environment and user ID, file permissions, a dependency not running, a static constructor crashing (core).</li><li><b>Reproduce manually</b> as the same user with the same environment and arguments as the manifest.</li></ul>
+<h3 id="s9-lab-09-cannot-open-shared-object-file">S9. Lab 09 — &quot;cannot open shared object file&quot;</h3>
+<ul><li><b>Answer:</b> Part 3, D5. Compare <code>NEEDED</code> and SONAME, check RUNPATH vs the deployed layout, and <code>LD_DEBUG=libs</code>.</li><li><b>Root cause class:</b> packaging or integration (library missing from the image or the wrong version). Add an image-level check that every <code>NEEDED</code> entry resolves.</li></ul>
+<h3 id="s10-lab-10-undefined-symbol-only-on-the-target-works-on-the-">S10. Lab 10 — &quot;undefined symbol&quot; only on the target, works on the developer host</h3>
+<ul><li>The host and target SDK or sysroot differ. Demangle the symbol, then <code>nm -D -C</code> on the <i>target</i> library.</li><li>Also check <code>-fvisibility=hidden</code> without an export macro, a template defined only in the <code>.cpp</code>, or the <code>_GLIBCXX_USE_CXX11_ABI</code> mismatch (<code>std::__cxx11::basic_string</code> in the symbol).</li><li><b>Prevention:</b> build only with the target SDK in CI and run on the target image (hardware-in-the-loop or a QEMU smoke test).</li></ul>
+<h2 id="symbols-and-soa-labs-11-15">Symbols and SOA (Labs 11–15)</h2>
+<h3 id="s11-lab-11-field-crash-on-a-stripped-binary-only-a-crash-log">S11. Lab 11 — Field crash on a stripped binary; only a crash log with addresses</h3>
+<ul><li>Work out the load bias from the maps, use the build ID to get the archived debug file, run <code>addr2line -f -C -i</code> (Part 3, D4).</li><li><b>If there&#x27;s no debug archive:</b> disassemble the same build (<code>objdump -d</code>), match function boundaries using the exported dynamic symbols (<code>nm -D</code>), and say clearly that the conclusion has lower confidence.</li><li><b>Process fix:</b> archive debug files for every release, indexed by build ID, and keep <code>.gnu_debuglink</code> in the shipped binaries.</li></ul>
+<h3 id="s12-lab-12-analyse-an-arm-core-on-an-x86-workstation">S12. Lab 12 — Analyse an ARM core on an x86 workstation</h3>
+<ul><li>Collect the core, the exact executable, a sysroot matching the image, the debug files and the logs.</li><li><code>gdb-multiarch</code> with <code>set sysroot</code>, <code>set debug-file-directory</code>, <code>file</code>, <code>core-file</code>, then verify <code>info sharedlibrary</code> (no missing debug info).</li><li><b>Common pitfall:</b> using the SDK sysroot from a <i>different</i> release, so libc frames are wrong. Unwinding through libc then produces nonsense.</li><li><b>State the limitations</b> if libraries without symbols appear in the critical frames.</li></ul>
+<h3 id="s13-lab-13-consumer-never-discovers-the-service">S13. Lab 13 — Consumer never discovers the service</h3>
+<ul><li><b>Layered isolation (Q9.1):</b> provider offered, then IDs and versions match, then network and multicast, then the wire.</li><li><b>The capture decides:</b> offer on the wire but no match means a consumer configuration or version problem. No offer means a provider or network problem. Offer seen but with the wrong endpoint IP means a NIC or VLAN configuration problem.</li><li><b>Other common causes:</b> the SD multicast route is missing (<code>ip route</code> has no <code>224.0.0.0/4</code> on the VLAN interface), a firewall drops UDP 30490, the provider offers before its interface is up, or a unicast/multicast configuration mismatch.</li></ul>
+<h3 id="s14-lab-14-method-call-returns-an-error-or-times-out">S14. Lab 14 — Method call returns an error or times out</h3>
+<ul><li>Get the <code>ErrorCode</code> from the Future result (domain and value). Then look at the PCAP for the request and response pair (match the session ID).</li><li><b>Return code mapping:</b> <code>E_UNKNOWN_METHOD</code> or <code>E_WRONG_INTERFACE_VERSION</code> point to configuration. <code>E_NOT_READY</code> means the provider isn&#x27;t initialised. A timeout with the request on the wire points to the provider&#x27;s handler (backtrace the provider), and a timeout with the response on the wire points to the client.</li><li><b>Check the timeout itself:</b> measure the provider&#x27;s p99 latency under load against the client timeout.</li></ul>
+<h3 id="s15-lab-15-subscription-fails-or-events-stop-after-a-while">S15. Lab 15 — Subscription fails or events stop after a while</h3>
+<ul><li>SubscribeEventgroup → Ack or Nack (TTL 0). Is the subscription renewed before its TTL expires?</li><li><b>Events stop after N minutes:</b> subscription TTL expiry when the consumer doesn&#x27;t renew, an IGMP snooping timeout on the switch dropping multicast, or the sample count exhausted because the app never releases samples.</li><li><b>App side:</b> a receive handler that blocks, <code>GetNewSamples()</code> not draining, a slow consumer with a small queue.</li></ul>
+<h2 id="timing-and-startup-labs-16-20">Timing and Startup (Labs 16–20)</h2>
+<h3 id="s16-lab-16-provider-restarts-consumers-don-t-recover">S16. Lab 16 — Provider restarts; consumers don&#x27;t recover</h3>
+<ul><li>After the restart: a new offer with the <b>reboot flag</b> set, the consumer must invalidate the old subscription and re-subscribe.</li><li><b>App-level bugs:</b> a one-shot <code>FindService</code> instead of <code>StartFindService</code>, a stale proxy kept, no re-subscribe on availability, or the lifetime race in coding question C22.</li><li><b>Validation:</b> an automated test that kills the provider while traffic is running and checks that the consumer recovers within a bound.</li></ul>
+<h3 id="s17-lab-17-intermittent-method-timeout-about-1-in-1000-calls">S17. Lab 17 — Intermittent method timeout, about 1 in 1000 calls</h3>
+<ul><li>Collect the distribution: when it happens (load, CPU, other traffic), the latency histogram, and whether failures cluster.</li><li><b>Correlate:</b> provider CPU, scheduling (lower priority?), GC-like pauses (allocations, logging bursts), network drops (<code>netstat -s</code>), socket buffer overruns, and clock jumps if the timeout uses <code>system_clock</code>.</li><li><b>Trace:</b> add timestamps at each hop (client send, wire, provider receive, handler start and end, response send) to find which segment grows.</li></ul>
+<h3 id="s18-lab-18-logs-from-two-ecus-show-the-response-before-the-r">S18. Lab 18 — Logs from two ECUs show the response before the request</h3>
+<ul><li>The clocks aren&#x27;t aligned: either gPTP isn&#x27;t locked, or the logs use different time bases (monotonic vs wall clock, DLT timestamp vs storage header).</li><li>Check <code>ptp4l</code> / <code>pmc</code> sync state and offset at the time of the issue, and confirm with a shared PCAP anchor.</li><li><b>In the RCA:</b> say which clock you used and the estimated error, and don&#x27;t conclude anything about causality below that error margin.</li></ul>
+<h3 id="s19-lab-19-phm-triggers-a-recovery-restart-under-heavy-load-">S19. Lab 19 — PHM triggers a recovery restart under heavy load only</h3>
+<ul><li>Is the app really stuck, or just late? Compare the measured checkpoint intervals against the configured alive or deadline windows.</li><li><b>Causes:</b> CPU starvation (a higher-priority process), priority inversion, blocking I/O in the supervised loop, or windows configured without measuring on the target.</li><li><b>Fix the real problem first</b> (priority, blocking call). Only widen the windows after measuring the worst-case execution time, and get it reviewed as a safety-relevant change.</li></ul>
+<h3 id="s20-lab-20-ecu-doesn-t-boot-after-an-update">S20. Lab 20 — ECU doesn&#x27;t boot after an update</h3>
+<ul><li>Serial console first: how far did it get? Bootloader, kernel, rootfs mount, init, EM?</li><li><b>Bootloader stage:</b> slot selection, image verification or secure boot failure, boot counter, rollback.</li><li><b>Kernel stage:</b> device tree mismatch, missing driver or rootfs, kernel panic message.</li><li><b>Userspace stage:</b> read-only filesystem, a failed service, an EM dependency (Part 3, D14).</li><li><b>Recovery:</b> use the vendor procedure (recovery mode or the A/B fallback). Don&#x27;t improvise flashing.</li></ul>
+<h2 id="resources-and-regression-labs-21-25">Resources and Regression (Labs 21–25)</h2>
+<h3 id="s21-lab-21-persistency-read-fails-after-an-unexpected-power-">S21. Lab 21 — Persistency read fails after an unexpected power loss</h3>
+<ul><li>Get the <code>ara::per</code> error code, check filesystem health (<code>dmesg</code>) and whether it&#x27;s read-only, check the integrity and redundancy configuration.</li><li><b>Root cause candidates:</b> no <code>SyncToStorage()</code> before the power loss, a torn write without redundancy, wrong permissions after an update, quota exceeded.</li><li><b>Fix:</b> sync at the right points (not on every write if flash wear matters), configure redundancy or CRC, and handle corruption by falling back to defaults with a diagnostic event.</li></ul>
+<h3 id="s22-lab-22-fd-exhaustion-after-a-long-uptime">S22. Lab 22 — FD exhaustion after a long uptime</h3>
+<ul><li><b>Answer:</b> Part 3, D6. Count by FD type, look at socket states (CLOSE-WAIT means we didn&#x27;t close), compare with the limits.</li><li><b>Fix:</b> RAII FD ownership, close on every error path, <code>CLOEXEC</code>. Add an FD count to health monitoring.</li></ul>
+<h3 id="s23-lab-23-data-race-causing-corrupt-statistics-or-occasiona">S23. Lab 23 — Data race causing corrupt statistics or occasional crash</h3>
+<ul><li><b>Detect:</b> a TSan build plus stress (Part 3, D13). Helgrind is the alternative.</li><li><b>Classify:</b> a plain variable shared across threads, a container modified while another thread iterates, lazy initialisation without <code>call_once</code>.</li><li><b>Fix:</b> atomics for independent scalars, a mutex for invariants across several fields, and confinement to one thread where possible (often the best design).</li></ul>
+<h3 id="s24-lab-24-missed-deadline-in-a-high-priority-control-task">S24. Lab 24 — Missed deadline in a high-priority control task</h3>
+<ul><li><b>Trace:</b> <code>trace-cmd record -e sched_switch -e sched_wakeup</code> (or the QNX System Profiler), then look at what was running while the high-priority thread was runnable or blocked.</li><li><b>Priority inversion signature:</b> the high-priority thread is blocked on a mutex owned by a low-priority thread, which is itself preempted by a medium-priority one.</li><li><b>Fix:</b> <code>PTHREAD_PRIO_INHERIT</code>, a shorter critical section, no allocation or logging under the lock, and checking CPU affinity and IRQ load.</li></ul>
+<h3 id="s25-lab-25-regression-between-release-4-2-0-good-and-4-2-1-b">S25. Lab 25 — Regression between release 4.2.0 (good) and 4.2.1 (bad)</h3>
+<ul><li>First a deterministic reproduction script (exit code 0 or 1), then <code>git bisect run</code>. For a flaky test, loop N times inside the script.</li><li>If several repositories or components changed: first bisect at the <i>component version</i> level (swap the packages), then bisect commits inside the guilty component.</li><li><b>After bisect:</b> explain the mechanism and confirm that reverting fixes it, then write the real fix.</li></ul>
+<h2 id="stability-labs-26-30">Stability (Labs 26–30)</h2>
+<h3 id="s26-lab-26-update-applied-but-the-system-rolled-back-to-the-">S26. Lab 26 — Update applied but the system rolled back to the old version</h3>
+<ul><li>UCM state and logs: which step failed (processing, activation, verification startup, finish)?</li><li>Bootloader: the boot counter for the new slot ran out, so it fell back. The new software failed during the verification run (a crash or a PHM failure in the new version).</li><li>Verify which slot and version are active and treat the new version&#x27;s failure as a separate defect.</li></ul>
+<h3 id="s27-lab-27-system-behaves-strangely-after-time-sync-sets-the">S27. Lab 27 — System behaves strangely after time sync sets the clock</h3>
+<ul><li>Look for <code>CLOCK_REALTIME</code> / <code>system_clock</code> used for timeouts, timers or durations. Every timer firing at once points to a forward jump; a hang points to a backward jump.</li><li>Certificate validity checks failing because of the wrong time at boot (before sync) is related and worth mentioning.</li><li><b>Fix:</b> steady/monotonic clocks for durations, wall clock only for timestamps. Test by stepping the clock in both directions on a dev target.</li></ul>
+<h3 id="s28-lab-28-crash-only-during-shutdown-or-function-group-tran">S28. Lab 28 — Crash only during shutdown or function group transition</h3>
+<ul><li><b>Typical:</b> callbacks still running while objects are destroyed, static destructors running while threads are alive, <code>exit()</code> called from a signal handler, <code>std::thread</code> still joinable.</li><li><b>Correct order:</b> stop accepting work, <code>StopOfferService</code> and unsubscribe, unset handlers, join threads, flush and sync persistency, destroy objects, <code>ara::core::Deinitialize()</code>.</li><li><b>Test:</b> an automated start/stop loop of 1000 cycles under ASan.</li></ul>
+<h3 id="s29-lab-29-bug-occurs-only-in-the-release-build">S29. Lab 29 — Bug occurs only in the release build</h3>
+<ul><li>UB exposed by the optimiser, uninitialised data, timing-sensitive races, <code>assert</code> side effects, different link order or library versions in release.</li><li><b>Approach:</b> debug the release core with the archived symbols, build release flags with <code>-g</code>, run UBSan/ASan at <code>-O2</code>, diff the compiler warnings, and bisect optimisation flags (<code>-O1</code> vs <code>-O2</code>, <code>-fno-strict-aliasing</code>) to narrow it down.</li></ul>
+<h3 id="s30-lab-30-resource-leak-visible-only-in-a-7-day-endurance-t">S30. Lab 30 — Resource leak visible only in a 7-day endurance test</h3>
+<ul><li>Monitor everything over time: PSS, FD count, thread count, <code>/dev/shm</code> segments, sockets, timers, disk usage (logs), inodes.</li><li>Watch for counter wraps (coding question C14), log rotation failures, and growth tied to rare events (reconnects, errors).</li><li><b>Shorten the loop:</b> speed up the triggering event (reconnect every second instead of every hour) to reproduce in hours instead of days.</li></ul>
+<h2 id="open-ended-scenarios-final-round">Open-Ended Scenarios (Final Round)</h2>
+<h3 id="s31-the-ecu-reboots-every-10-minutes-in-the-field-go">S31. &quot;The ECU reboots every ~10 minutes in the field. Go.&quot;</h3>
+<ol><li><b>Reset reason</b> from the bootloader or a persistent log: watchdog, kernel panic, power or brown-out, or a software-requested reset.</li><li><b>Watchdog:</b> did PHM escalate? Which supervised entity failed first, and was CPU load or priority inversion involved?</li><li><b>Panic:</b> pstore/ramoops or serial logs for the oops trace.</li><li><b>Memory:</b> RSS growth that reaches OOM after about 10 minutes, then escalation.</li><li><b>Periodicity:</b> what runs every ~10 minutes? A timer, diagnostic polling, a log rotation, a time sync step?</li><li><b>Reproduce</b> on a bench with the same software and configuration, with monitoring. Keep field-vehicle evidence handling separate and controlled.</li></ol>
+<h3 id="s32-everything-works-on-the-bench-but-fails-in-the-vehicle">S32. &quot;Everything works on the bench, but fails in the vehicle.&quot;</h3>
+<p>Differences between the two: network load and other ECUs on the bus, VLAN and switch configuration, timing (real sensor rates), temperature and voltage, a different variant configuration or coding, time sync master availability, startup ordering with real ECUs. Collect the vehicle configuration, a PCAP from the vehicle network, and compare the bench and vehicle manifests.</p>
+<h3 id="s33-you-have-30-minutes-on-a-customer-vehicle-before-it-leav">S33. &quot;You have 30 minutes on a customer vehicle before it leaves. What do you collect?&quot;</h3>
+<p>No intrusive debugging and no restarts without authorisation. Collect: DLT logs (on-board storage), core and crash dumps, <code>dmesg</code> and journal, software and build versions, diagnostic trouble codes, a short PCAP if permitted, and resource snapshots (memory, FD, CPU). Record the timestamps and time zone. Hash the files and store them under restricted access, and redact secrets.</p>
+<h3 id="s34-two-teams-blame-each-other-for-a-communication-failure-h">S34. &quot;Two teams blame each other for a communication failure. How do you resolve it?&quot;</h3>
+<p>Use the wire as the neutral witness. A PCAP shows whether the request or response was sent and received, and how SD behaved. Then compare the deployed manifests of both sides. Present the timeline with evidence and don&#x27;t assign blame. The evidence decides the owner.</p><h1 id="part-5-behavioural-rapid-fire-and-cheat-sheets">Part 5 — Behavioural, Rapid-Fire and Cheat Sheets</h1>
+<h2 id="behavioural-questions-star-format">Behavioural Questions (STAR Format)</h2>
+<p>Prepare <b>3–4 real stories</b> from your 6 years: one crash or memory bug, one communication or SOME/IP issue, one timing or deadlock issue, and one where you coordinated across teams. The templates below show the expected depth. <b>Replace the details with your own project facts.</b></p>
+<h3 id="b1-tell-me-about-the-hardest-bug-you-ve-solved">B1. &quot;Tell me about the hardest bug you&#x27;ve solved.&quot;</h3>
+<ul><li><b>Situation:</b> &quot;A fusion service on our Adaptive ECU crashed about once a day in endurance tests. The crash was in <code>free()</code>, so the stacks were useless.&quot;</li><li><b>Task:</b> &quot;I owned the triage, and the release was blocked on it.&quot;</li><li><b>Action:</b> &quot;I confirmed the build IDs, saw that the crash site was the victim, and switched to an ASan build on the dev target with a reconnect stress test. In 40 minutes it reported a heap overflow in the SOME/IP deserialiser: the length came from the wire and was never validated. I wrote the fix with bounds checking and added a fuzz test.&quot;</li><li><b>Result:</b> &quot;Zero crashes over 7 days of endurance. The fuzz test now runs in CI and found two more parser issues in other components.&quot;</li></ul>
+<h3 id="b2-describe-a-time-you-disagreed-with-another-team-about-a-r">B2. &quot;Describe a time you disagreed with another team about a root cause.&quot;</h3>
+<p>Show that the <b>evidence settled it</b>: shared PCAP, timeline and manifest diff. Stay respectful and focus on fixing the system rather than finding someone to blame.</p>
+<h3 id="b3-tell-me-about-a-time-you-couldn-t-reproduce-an-issue">B3. &quot;Tell me about a time you couldn&#x27;t reproduce an issue.&quot;</h3>
+<p>Show statistics, ways of widening the window (stress, fault injection), targeted instrumentation, and honest confidence levels in the RCA.</p>
+<h3 id="b4-how-do-you-mentor-junior-engineers-in-debugging">B4. &quot;How do you mentor junior engineers in debugging?&quot;</h3>
+<p>Pair on real triage, teach the evidence-first workflow, make them write RCAs, review their hypotheses rather than just their fixes, and build a lab library with fault-injection exercises.</p>
+<h3 id="b5-a-critical-bug-comes-in-on-friday-evening-before-a-releas">B5. &quot;A critical bug comes in on Friday evening before a release. What do you do?&quot;</h3>
+<p>Assess severity and impact with the stakeholders, preserve the evidence, set a timebox for root cause analysis, propose a containment option (configuration change, revert, feature flag), and communicate the status and risk clearly. Don&#x27;t ship an unverified &quot;fix&quot;.</p>
+<h2 id="rapid-fire-questions">Rapid-Fire Questions</h2>
+<table><tr><th>Question</th><th>Short answer</th></tr><tr><td>Fault address 0x0–0xfff in SIGSEGV?</td><td>Null pointer plus member offset</td></tr><tr><td>Which signal never produces a core?</td><td>SIGKILL (also SIGSTOP)</td></tr><tr><td>Where do systemd cores go?</td><td><code>coredumpctl list</code> / <code>/var/lib/systemd/coredump</code></td></tr><tr><td>How do you verify that symbols match a binary?</td><td>Compare build IDs (<code>readelf -n</code>)</td></tr><tr><td><code>EMFILE</code> vs <code>ENFILE</code>?</td><td>Per-process vs system-wide FD limit</td></tr><tr><td>Socket state that means &quot;we didn&#x27;t close&quot;?</td><td>CLOSE-WAIT</td></tr><tr><td>Clock for timeouts?</td><td><code>CLOCK_MONOTONIC</code> / <code>steady_clock</code></td></tr><tr><td>Fix for priority inversion?</td><td>Priority-inheritance mutex</td></tr><tr><td>Fix for an ABBA deadlock?</td><td>Global lock order or <code>std::scoped_lock</code></td></tr><tr><td><code>shared_ptr</code> cycle fix?</td><td><code>weak_ptr</code> for the back-reference</td></tr><tr><td>What does <code>-fsanitize=address</code> need at link time?</td><td>The same flag on the linker command line</td></tr><tr><td>Can ASan and TSan be combined?</td><td>No, use separate builds</td></tr><tr><td>SOME/IP-SD port and service ID?</td><td>UDP 30490, Service 0xFFFF / Method 0x8100</td></tr><tr><td>SubscribeAck with TTL = 0?</td><td>NACK</td></tr><tr><td>Message type 0x81?</td><td>ERROR</td></tr><tr><td>PHM supervision types?</td><td>Alive, deadline, logical</td></tr><tr><td>App must report which state to EM?</td><td><code>kRunning</code> via <code>ExecutionClient</code></td></tr><tr><td>What decides function group states?</td><td>State Management (SM)</td></tr><tr><td>DLT IDs?</td><td>ECU ID, Application ID, Context ID</td></tr><tr><td>Persist KVS changes to flash?</td><td><code>SyncToStorage()</code></td></tr><tr><td>Sections vs segments?</td><td>Linker/debugger view vs loader view (<code>readelf -S</code> / <code>-l</code>)</td></tr><tr><td><code>addr2line</code> input for a .so?</td><td>Runtime address minus the load base</td></tr><tr><td>Stripped binary, but you rebuild with -g?</td><td>Not valid, the build differs. Use the archived debug file</td></tr><tr><td>QNX equivalent of <code>ps -eLf</code> and logs?</td><td><code>pidin</code>, <code>slog2info</code></td></tr><tr><td>QNX core generation?</td><td><code>dumper</code></td></tr><tr><td>Thread at 100%, first command?</td><td><code>top -H -p &lt;pid&gt;</code></td></tr><tr><td>&quot;pure virtual method called&quot;?</td><td>Call on an object being destroyed or constructed</td></tr><tr><td><code>std::thread</code> destroyed while joinable?</td><td><code>std::terminate</code></td></tr><tr><td>Read-only rootfs after boot?</td><td>Check <code>dmesg</code> for filesystem errors and remount</td></tr><tr><td>Where to look for an OOM kill?</td><td><code>dmesg</code> / <code>journalctl -k</code></td></tr></table>
+<h2 id="cheat-sheet-linux-commands">Cheat Sheet — Linux Commands</h2>
+<div class="label code">CODE</div><pre class="code"><code># Processes / threads / resources
+ps -eLo pid,tid,cls,rtprio,stat,wchan:30,comm      top -H -p $PID      pidstat -t -p $PID 1
+cat /proc/$PID/status | grep -E &quot;State|Threads|VmRSS&quot;   ls -l /proc/$PID/fd | wc -l
+cat /proc/$PID/limits      cat /proc/$PID/smaps_rollup      pmap -x $PID      chrt -p $TID
+# Logs / boot
+dmesg -T | tail -100      journalctl -b -p err      systemctl --failed      coredumpctl list
+findmnt      df -h; df -i      lsblk -f      cat /proc/sys/kernel/core_pattern
+# Network
+ip -d addr; ip route; ip maddr      ss -tuanp      ss -xlp      netstat -su      ethtool -S eth0
+tcpdump -i &lt;if&gt; -s 0 -w capture.pcap          tshark -r capture.pcap -Y someipsd
+# Performance / tracing
+perf top -p $PID      perf record -g -p $PID -- sleep 10 &amp;&amp; perf report
+trace-cmd record -e sched_switch -e sched_wakeup -P $PID      strace -f -tt -p $PID</code></pre>
+<h2 id="cheat-sheet-elf-and-symbols">Cheat Sheet — ELF and Symbols</h2>
+<div class="label code">CODE</div><pre class="code"><code>file app                        readelf -h -S -l -n app         readelf -d app | grep -E &quot;NEEDED|SONAME|RUNPATH&quot;
+nm -D -C --defined-only lib.so  objdump -d -C --start-address=0x251a4 lib.so | head
+c++filt _ZN3ara3com...          addr2line -f -C -i -e lib.so.debug 0x251a4
+objcopy --only-keep-debug app app.debug   strip --strip-debug app   objcopy --add-gnu-debuglink=app.debug app
+LD_DEBUG=libs ./app             LD_DEBUG=symbols,bindings ./app 2&gt;&amp;1 | grep Send
+eu-unstrip -n --core=app.core   # build IDs inside a core</code></pre>
+<h2 id="cheat-sheet-gdb">Cheat Sheet — GDB</h2>
+<div class="label code">CODE</div><pre class="code"><code>gdb-multiarch -q
+set sysroot /path/to/target/rootfs          set debug-file-directory /path/to/debug
+file /path/to/app                           core-file app.core
+info sharedlibrary                          # &quot;(*)&quot; = no debug info
+bt full                                     thread apply all bt full
+info threads        thread 3                frame 2        info locals      info args
+p *this             info vtbl this          p/x $x0        info registers   x/i $pc
+p $_siginfo._sifields._sigfault.si_addr     info proc mappings              info symbol 0x...
+x/64gx $sp          disassemble /s          list *0x5581a2c3f0
+p m._M_mutex.__data.__owner                 # glibc std::mutex owner LWP
+watch -l obj-&gt;field                         rwatch / awatch
+set print pretty on     set pagination off  set logging enabled on
+target remote &lt;ip&gt;:2345                     generate-core-file /tmp/live.core   detach</code></pre>
+<h2 id="cheat-sheet-sanitizer-builds">Cheat Sheet — Sanitizer Builds</h2>
+<div class="label code">CODE</div><pre class="code"><code># Address + UB sanitizer (compile AND link)
+CXXFLAGS=&quot;-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer&quot;
+LDFLAGS=&quot;-fsanitize=address,undefined&quot;
+ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:halt_on_error=1
+# Thread sanitizer (separate build)
+CXXFLAGS=&quot;-g -O1 -fsanitize=thread&quot;   LDFLAGS=&quot;-fsanitize=thread&quot;
+# STL debug containers (catches iterator invalidation)
+CXXFLAGS+=&quot; -D_GLIBCXX_DEBUG -D_GLIBCXX_ASSERTIONS&quot;</code></pre>
+<h2 id="rca-template">RCA Template</h2>
+<table><tr><th>Section</th><th>Content</th></tr><tr><td>Issue</td><td>ID, title, severity, frequency, first seen</td></tr><tr><td>Environment</td><td>ECU or board, release, build IDs, commit, SDK, manifests, configuration</td></tr><tr><td>Timeline</td><td>Timestamped events, with the clock source stated</td></tr><tr><td>Evidence</td><td>Logs, cores, PCAPs, traces (with references and hashes)</td></tr><tr><td>Hypotheses</td><td>Each with the experiment and the result (confirmed or rejected)</td></tr><tr><td>Root cause</td><td><b>Confirmed</b> or <b>suspected</b>, mechanism explained</td></tr><tr><td>Fix and owner</td><td>Change, reviewer, component owner</td></tr><tr><td>Validation</td><td>Reproduced before, verified after, regression and stress results</td></tr><tr><td>Residual risk</td><td>What&#x27;s still unknown, other affected variants</td></tr><tr><td>Prevention</td><td>Test, CI check, lint rule, monitoring, process change</td></tr></table>
+<h2 id="questions-to-ask-the-interviewer">Questions to Ask the Interviewer</h2>
+<ul><li>Which OS (Linux or QNX) and which Adaptive stack and AUTOSAR release do you use?</li><li>How is crash evidence collected from the fleet? Is there a symbol archive indexed by build ID?</li><li>How does triage hand over to component owners, and what does a &quot;done&quot; RCA look like here?</li><li>Is there a fault-injection lab environment or hardware-in-the-loop setup for reproducing field issues?</li><li>What are the most common issue categories you see today?</li></ul>
+<h2 id="final-checklist-the-day-before">Final Checklist the Day Before</h2>
+<ul><li>Run through the GDB core workflow from memory, including <code>set sysroot</code> and checking build IDs.</li><li>Be able to draw the boot chain and the request path: consumer → proxy → binding → network → skeleton → provider → response.</li><li>Know the SOME/IP header fields, the SD entry types, and that TTL = 0 means stop or NACK.</li><li>Explain PHM alive, deadline and logical supervision, and EM vs SM responsibilities.</li><li>Have 3–4 STAR stories with numbers (time to root cause, crash rate before and after).</li><li>Always state limitations and separate confirmed findings from assumptions.</li></ul></body></html>

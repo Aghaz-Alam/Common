@@ -1,0 +1,786 @@
+CppLambdasAndCallableObjects covers six important concepts of modern C++:
+1. Lambda Capture and Lifetime
+2. Generic Lambdas
+3. Init-Capture (Generalized Lambda Capture)
+4. Functors (Function Objects)
+5. std::function
+6. std::bind and std::invoke
+
+
+
+1. Lambda Capture and Lifetime
+What: A lambda expression defines an anonymous callable object. 
+The compiler generates a unique closure class with an operator(). 
+The capture list determines which surrounding local objects become state in that closure.
+
+[capture-list](parameters) -> return_type
+{
+// body
+}
+Why: A callback or predicate often needs values from the surrounding scope. 
+Capture lets the callable retain a snapshot or refer to existing state without defining a separate named class.
+
+
+
+Syntax Meaning Lifetime consequence
+[] Capture nothing No local state captured
+[x] Capture x by value Closure owns a copy
+[&x;] Capture x by reference x must outlive every call
+[=] Default capture by value Used locals copied
+[&] Default capture by reference Used locals borrowed
+[=, &x;] Default value; x by reference Mixed capture
+[&, x] Default reference; x by value Mixed capture
+[this] Capture this pointer Original object must remain alive
+[*this] Copy current object (C++17) Closure retains an object copy
+
+
+
+1.1 Capture by value
+The closure stores the value at lambda creation. Later changes to the outer variable do not update the captured copy. By
+default, the call operator is const.
+
+#include <iostream>
+int main()
+{
+  int limit = 70;
+  auto check = [limit](int value) {
+   return value >= limit;
+  };
+  limit = 90;
+  std::cout << check(75) << '\\n';
+  std::cout << check(95) << '\\n';
+}
+
+/*
+Output: 
+1
+1
+
+Both calls compare against the captured value 70, not the updated outer value 90
+*/
+
+
+
+1.2 Capture by reference
+The lambda accesses and can modify the original object. It is appropriate when the callback runs while the referenced
+object is guaranteed to exist.
+
+#include <iostream>
+int main(){
+   int frames = 0;
+   auto onFrame = [&frames](int id) {
+     ++frames;
+     std::cout << "Frame " << id << '\\n';
+  };
+  onFrame(100);
+  onFrame(200);
+  std::cout << "Total: " << frames << '\\n';
+}
+/*
+Output
+Frame 100
+Frame 200
+Total: 2
+*/
+
+
+
+1.3 mutable lambda
+mutable makes the lambda call operator non-const. It permits changes to value-captured state, not to the original variable.
+
+#include <iostream>
+int main(){
+   int start = 10;
+   auto counter = [start]() mutable {
+     return ++start;
+   };
+   std::cout << counter() << '\\n';
+   std::cout << counter() << '\\n';
+   std::cout << start << '\\n';
+}
+/*
+Output
+11
+12
+10
+*/
+
+
+
+1.4 Lifetime bug: returned reference capture
+Returning the closure does not extend the lifetime of the referenced local. 
+Calling the returned lambda after the function exits is undefined behavior.
+
+#include <functional>
+std::function<int()> makeReader(){
+   int value = 42;
+   return [&value]() { return value; }; // dangling
+}
+int main(){
+   auto reader = makeReader();
+   // reader() has undefined behavior
+}
+/*
+Output
+No valid output: calling reader() is undefined behavior.
+
+Note: Never rely on the value that happens to print. Undefined behavior has no predictable result.
+*/
+
+
+
+1.5 Safe returned lambda by value
+Capture a value when the closure must preserve a local snapshot beyond the creating scope.
+
+#include <functional>
+#include <iostream>
+std::function<int()> makeReader(){
+   int value = 42;
+   return [value]() { return value; };
+}
+int main(){
+  auto reader = makeReader();
+  std::cout << reader() << '\\n';
+}
+/*
+Output
+42
+*/
+
+
+1.6 [this] versus [*this] (C++17)
+[this] refers to the original object. [*this] stores a copy of the current object in the closure.
+
+#include <iostream>
+#include <utility>
+class Sensor {
+     int calibration;
+   public:
+     explicit Sensor(int v) : calibration(v) {}
+     auto readers() const {
+     auto original = [this] { return calibration; };
+     auto snapshot = [*this] { return calibration; };
+     return std::pair<decltype(original), decltype(snapshot)>
+      {original, snapshot};
+     }
+     void set(int v) { calibration = v; }
+};
+int main() {
+   Sensor s(10);
+   auto pair = s.readers();
+   s.set(25);
+   std::cout << pair.first() << '\\n';
+   std::cout << pair.second() << '\\n';
+}
+/*
+Output
+25
+10
+
+Note:Compile as C++17. The copied object is only as independent as the class's copy behavior and its member types
+*/
+
+
+
+
+
+2. Generic Lambdas
+Generic lambdas were introduced in C++14. 
+Using auto in a parameter makes the closure's call operator a function template. 
+The compiler deduces parameter types independently for each call. 
+This avoids writing separate overloads for many types.
+
+2.1 One lambda, several types
+The same callable accepts an integer, a floating-point value and a string literal.
+
+#include <iostream>
+int main(){
+  auto display = [](const auto& value) {
+    std::cout << value << '\\n';
+  };
+  display(25);
+  display(3.14);
+  display("CAN frame");
+}
+/*
+Output:
+25
+3.14
+CAN frame
+*/
+
+
+2.2 Generic lambda as sorting predicate
+The auto parameters are deduced from the vector's element type. The lambda is still generic even if this particular call uses integers only.
+#include <algorithm>
+#include <iostream>
+#include <vector>
+int main(){
+   std::vector<int> data{40, 10, 30, 20};
+   std::sort(data.begin(), data.end(),
+   [](const auto& a, const auto& b) { return a < b; });
+   for (int value : data) std::cout << value << ' ';
+   std::cout << '\\n';
+}
+/*
+Output
+10 20 30 40
+*/
+
+
+2.3 Multiple generic parameters
+Each auto parameter is independently deduced. The operation in the body must be valid for the types passed together.
+#include <iostream>
+#include <string>
+int main(){
+   auto combine = [](const auto& a, const auto& b) {
+     return a + b;
+   };
+   std::cout << combine(10, 20) << '\\n';
+   std::cout << combine(std::string("CAN"),
+   std::string(" FD")) << '\\n';
+}
+/*
+Output
+30
+CAN FD
+*/
+
+
+
+2.4 Forwarding generic lambda
+auto&& is a forwarding reference here. std::forward preserves the argument's value category when forwarding it onward.
+#include <iostream>
+#include <utility>
+void process(int&) { std::cout << "lvalue\\n"; }
+void process(int&&) { std::cout << "rvalue\\n"; }
+int main(){
+   auto forwardCall = [](auto&& value) {
+     process(std::forward<decltype(value)>(value));
+   };
+   int n = 5;
+   forwardCall(n);
+   forwardCall(10);
+}
+/*
+Output
+lvalue
+rvalue
+
+Note: auto&& alone does not forward. std::forward performs the forwarding
+*/
+
+
+
+
+3. Init-Capture (Generalized Lambda Capture)
+Init-capture is a C++14 feature. It introduces a new closure data member and initializes it using an expression. It is
+particularly useful for move-capturing resources such as unique_ptr.
+[name = initializer] { /* body */ }
+[owned = std::move(resource)] { /* body */ }
+
+3.1 Capture a computed value
+The closure member named threshold is initialized from an expression and is independent of the outer variable afterward.
+#include <iostream>
+int main(){
+  int limit = 60;
+  auto check = [threshold = limit + 5](int value) {
+    return value <= threshold;
+  };
+  limit = 10;
+  std::cout << check(64) << '\\n';
+  std::cout << check(70) << '\\n';
+}
+/*
+Output
+1
+0
+*/
+
+3.2 Move-capture unique_ptr
+std::move transfers ownership into the closure. The closure becomes move-only because it contains a move-only unique_ptr.
+#include <iostream>
+#include <memory>
+#include <utility>
+int main(){
+  auto buffer = std::make_unique<int>(128);
+  auto reader = [owned = std::move(buffer)] {
+    std::cout << *owned << '\\n';
+  };
+  std::cout << std::boolalpha << (buffer == nullptr) << '\\n';
+  reader();
+}
+/*
+Output
+true
+128
+
+Note: make_unique and init-capture are both C++14. After the move, the closure owns the resource.
+*/
+
+
+3.3 Mutable init-capture state
+The closure retains and updates its own captured counter across calls.
+#include <iostream>
+int main(){
+  auto nextId = [id = 100]() mutable { return ++id; };
+  std::cout << nextId() << '\\n';
+  std::cout << nextId() << '\\n';
+  std::cout << nextId() << '\\n';
+}
+/*
+Output
+101
+102
+103
+*/
+
+Lambda Capture: Init-Capture (C++14)
+| Syntax                     | Meaning                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| `[count]`                  | Capture an existing local variable `count` by value.                                 |
+| `[snapshot = count]`       | Create a new closure member named `snapshot`, initialized with the value of `count`. |
+| `[owned = std::move(ptr)]` | Move `ptr` into a new closure member named `owned`.                                  |
+| `[this]`                   | Capture the `this` pointer to access the current object.                             |
+| `[*this]`                  | Capture a copy of the current object (C++17).                                        |
+
+Key distinction: `[count]` captures an existing variable, whereas `[snapshot = count]` creates a new closure member with a different name.
+
+
+
+
+
+
+
+
+4. Functors (Function Objects)
+A functor is an object whose class overloads operator(). It can store state in data members and expose callable behavior
+through function-call syntax. A lambda's closure object is also a function object.
+
+4.1 Stateful functor
+The configured threshold is stored in the object. Calling check(value) invokes operator().
+#include <iostream>
+class TemperatureCheck {
+    double limit;
+  public:
+    explicit TemperatureCheck(double v) : limit(v) {}
+    bool operator()(double value) const {
+      return value > limit;
+    }
+};
+int main() {
+   TemperatureCheck check(85.0);
+   std::cout << std::boolalpha;
+   std::cout << check(80.0) << '\\n';
+   std::cout << check(90.0) << '\\n';
+}
+/*
+Output
+false
+true
+*/
+
+4.2 Functor with mutable state
+A non-const call operator updates the functor's internal count.
+#include <iostream>
+class FrameCounter {
+    int count;
+   public:
+    FrameCounter() : count(0) {}
+    int operator()(int id) {
+       ++count;
+       std::cout << id << ": " << count << '\\n';
+       return count;
+     }
+};
+int main() {
+  FrameCounter counter;
+  counter(10);
+  counter(20);
+}
+/*
+Output
+10: 1
+20: 2
+*/
+
+
+
+4.3 Templated functor
+A templated call operator accepts different types, similar to a generic lambda.
+#include <iostream
+class Display {
+   public:
+    template <typename T>
+    void operator()(const T& value) const {
+       std::cout << value << '\\n';
+    }
+};
+int main() {
+  Display show;
+  show(42);
+  show(3.5);
+  show("Diagnostic");
+}
+/*
+Output
+42
+3.5
+Diagnostic
+*/
+
+
+
+4.4 Captureless lambda to function pointer
+A captureless lambda can convert to a compatible ordinary function pointer. 
+A capturing lambda cannot be represented by a plain function pointer because it has stored state.
+
+#include <iostream>
+int main(){
+   int (*operation)(int, int) = [](int a, int b) { return a + b; };
+   std::cout << operation(4, 6) << '\\n';
+}
+/*
+Output
+10
+*/
+
+
+5. std::function
+std::function is a C++11 type-erased callable wrapper. Its template signature describes the return type and parameter types.
+It can store compatible free functions, function pointers, functors, lambdas and bind expressions. The concrete target type is hidden behind a common interface.
+std::function<ReturnType(ArgumentTypes...)> callback;
+
+5.1 Store a lambda
+The wrapper accepts any compatible callable target with signature int(int).
+#include <functional>
+#include <iostream>
+int main(){
+  std::function<int(int)> twice = [](int value) { return value * 2; };
+  std::cout << twice(21) << '\\n';
+}
+/*
+Output
+42
+*/
+
+5.2 Replace target types at runtime
+The same wrapper stores a free function, a functor and then another lambda because each target matches the same signature.
+#include <functional>
+#include <iostream>
+int add(int a, int b) { return a + b; }
+struct Multiply {
+   int operator()(int a, int b) const { return a * b; }
+   Modern C++11 / C++14 / C++17 — Lambdas & Callable Objects Page 9
+};
+int main(){
+  std::function<int(int,int)> op = add;
+  std::cout << op(4,5) << '\\n';
+  op = Multiply{};
+  std::cout << op(4,5) << '\\n';
+  op = [](int a, int b) { return a - b; };
+  std::cout << op(9,3) << '\\n';
+}
+/*
+Output
+9
+20
+6
+*/
+
+5.3 Empty std::function
+A default-constructed std::function is empty. Calling it throws std::bad_function_call; check its state before invocation.
+#include <functional>
+#include <iostream>
+int main(){
+  std::function<void()> callback;
+  if (callback) callback();
+  else std::cout << "No callback registered\\n";
+}
+/*
+Output
+No callback registered
+*/
+
+5.4 Callback API
+std::function is convenient when an API must accept and store multiple callable types behind one signature.
+#include <functional>
+#include <iostream>
+void monitor(int value, const std::function<void(int)>& callback){
+  callback(value);
+}
+int main(){
+   monitor(92, [](int temperature) {
+     std::cout << "Temperature: " << temperature << '\\n';
+   });
+}
+/*
+Output
+Temperature: 92
+*/
+
+
+
+
+
+
+
+
+6. std::bind and std::invoke
+6.1 std::bind (C++11)
+std::bind creates a function object by storing a callable and selected arguments. Placeholders such as _1 and _2 stand for
+arguments supplied when the bind object is called. Bound arguments are generally stored by decayed value; use
+std::ref/std::cref when reference behavior is intended.
+
+6.1 Bind one argument
+The first parameter is fixed at 10. Placeholder _1 receives the argument passed later.
+#include <functional>
+#include <iostream>
+int multiply(int a, int b) { return a * b; }
+int main(){
+    using namespace std::placeholders;
+    auto timesTen = std::bind(multiply, 10, _1);
+    std::cout << timesTen(5) << '\\n';
+}
+/*
+Output
+50
+*/
+
+
+6.2 Reorder arguments
+_2 becomes the first argument and _1 becomes the second argument to showPair.
+#include <functional>
+#include <iostream>
+void showPair(int a, int b) {
+   std::cout << a << ", " << b << '\\n';
+}
+int main(){
+   using namespace std::placeholders;
+   auto reversed = std::bind(showPair, _2, _1);
+   reversed(10, 20);
+}
+/*
+Output
+20, 10
+*/
+
+6.3 Bind member function
+The object and member-function pointer are stored in the bind object. This example stores the object by value.
+#include <functional>
+#include <iostream>
+class Alarm {
+  public:
+    void raise(int code, int severity) const {
+      std::cout << code << ", " << severity << '\\n';
+    }
+};
+int main(){
+   using namespace std::placeholders;
+   Alarm alarm;
+   auto callback = std::bind(&Alarm::raise, alarm, _1, 3);
+   callback(501);
+}
+/*
+Output
+501, 3
+*/
+
+6.4 std::ref with bind
+std::bind normally stores decayed copies. std::ref requests reference semantics so the original count is modified.
+#include <functional>
+#include <iostream>
+void increment(int& value) { ++value; }
+int main(){
+   int count = 5;
+   auto callback = std::bind(increment, std::ref(count));
+   callback();
+   std::cout << count << '\\n';
+}
+/*
+Modern C++11 / C++14 / C++17 — Lambdas & Callable Objects Page 11
+
+Output
+
+6 std::bind cautions
+• Placeholder-heavy code can hide argument flow; a lambda is often easier to read.
+• Use std::ref/std::cref only when the referenced object outlives all invocations.
+• Do not assume bind forwards every argument like a carefully written forwarding lambda.
+• For new code, compare the bind expression with a lambda before choosing.
+*/
+
+
+6.2 std::invoke (C++17)
+std::invoke is a uniform invocation facility. It can call ordinary functions, function objects, lambdas, member functions and
+access member data through pointers-to-members. It does not store a callable; it invokes one.
+
+
+6.5 Invoke free function, lambda and functor
+The same std::invoke syntax works with different callable categories.
+#include <functional>
+#include <iostream>
+int add(int a, int b) { return a + b; }
+struct Multiply {
+  int operator()(int a, int b) const { return a * b; }
+};
+int main(){
+   auto subtract = [](int a, int b) { return a - b; };
+   Multiply multiply;
+   std::cout << std::invoke(add, 3, 4) << '\\n';
+   std::cout << std::invoke(subtract, 9, 2) << '\\n';
+   std::cout << std::invoke(multiply, 5, 6) << '\\n';
+}
+/*
+Output
+7
+7
+30
+*/
+
+
+6.6 Invoke a member function
+std::invoke handles the object argument for a pointer-to-member function.
+#include <functional>
+#include <iostream>
+class Sensor {
+    int value;
+  public:
+    explicit Sensor(int v) : value(v) {}
+    int read() const { return value; }
+};
+int main(){
+   Sensor sensor(88);
+   auto member = &Sensor::read;
+   std::cout << std::invoke(member, sensor) << '\\n';
+}
+/*
+Output
+88
+*/
+
+6.7 Invoke a data member pointer
+std::invoke can access a data member through a pointer-to-member data value.
+#include <functional>
+#include <iostream>
+struct Diagnostic { int errorCode; };
+int main(){
+  Diagnostic item{404};
+  int Diagnostic::*member = &Diagnostic::errorCode;
+  std::cout << std::invoke(member, item) << '\\n';
+}
+/*
+Output
+404
+*/
+
+
+
+7. Putting the concepts together
+7.1 Diagnostic callback pipeline (C++17)
+This combines a functor, std::function, a lambda with init-capture, a forwarding helper and std::invoke. 
+In a real dispatcher, also define threading, cancellation, registration lifetime and exception policies.
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+struct Event {
+   int id;
+   std::string name;
+};
+struct Printer {
+  void operator()(const Event& e) const {
+    std::cout << e.id << ": " << e.name << '\\n';
+  }
+};
+template<class Callable, class Arg>
+void dispatch(Callable&& callable, Arg&& arg) {
+  std::invoke(std::forward<Callable>(callable),
+  std::forward<Arg>(arg));
+}
+int main() {
+  Event event{7, "CAN timeout"};
+  std::function<void(const Event&)> callback = Printer{};
+  dispatch(callback, event);
+  auto logger = [prefix = std::string("Diagnostic: ")](const Event& e) {
+    std::cout << prefix << e.name << '\\n';
+  };
+  dispatch(logger, event);
+}
+/*
+Expected output
+7: CAN timeout
+Diagnostic: CAN timeout
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

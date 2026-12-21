@@ -1,0 +1,92 @@
+| RAIIAndOwnership | Manage memory, locks, sockets and hardware resources through object lifetime; distinguish owning and borrowed references. |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+
+
+
+Circular references and memory leaks
+A cycle of strong shared_ptr ownership can prevent every object in the cycle from reaching a strong count of zero. 
+The objects therefore remain alive after external owners disappear.
+
+How a cycle forms
+#include <iostream>
+#include <memory>
+class Node
+{
+  public:
+    std::shared_ptr<Node> next;
+    ~Node(){
+        std::cout << "Node destroyed\n";
+    }
+};
+int main(){
+    // Creating two Node objects
+    std::shared_ptr<Node> first = std::make_shared<Node>();
+    std::shared_ptr<Node> second = std::make_shared<Node>();
+
+    // Creating a circular reference
+    first->next = second;
+    second->next = first;
+
+    std::cout << first.use_count() << ' ' << second.use_count() << '\n';
+   return 0;
+}
+/*
+Expected Output:
+2 2
+
+No destructor message is printed because each Node
+still has one strong owner from the other Node.
+
+This creates a memory leak due to circular shared_ptr ownership.
+*/
+
+
+
+
+
+Break the cycle using weak_ptr
+A common design is parent owns child strongly, while child observes parent weakly.
+#include <iostream>
+#include <memory>
+class Parent;
+class Child{
+   public:
+    std::weak_ptr<Parent> parent;
+    ~Child()    {
+        std::cout << "Child destroyed\n";
+    }
+};
+
+class Parent{
+  public:
+    std::shared_ptr<Child> child;
+    ~Parent(){
+        std::cout << "Parent destroyed\n";
+    }
+};
+int main(){
+    // Creating Parent and Child objects
+    std::shared_ptr<Parent> parent = std::make_shared<Parent>();
+    std::shared_ptr<Child> child = std::make_shared<Child>();
+
+    // Parent strongly owns Child
+    parent->child = child;
+
+    // Child weakly observes Parent
+    child->parent = parent;
+
+    // lock() temporarily creates a shared_ptr
+    if (std::shared_ptr<Parent> p = child->parent.lock()){
+        std::cout << "Parent alive\n";
+    }
+
+    return 0;
+}
+
+/*
+Expected Output:
+
+Parent alive
+Parent destroyed
+Child destroyed
+*/

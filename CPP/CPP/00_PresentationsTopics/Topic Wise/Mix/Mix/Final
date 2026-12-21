@@ -1,0 +1,346 @@
+1. Function Pointer vs Functor
+Key difference: 
+A function pointer points to a function. 
+A functor is an object that can behave like a function and maintain its own state.
+
+A. Function Pointer
+#include <iostream>
+int Add(int a, int b){
+    return a + b;
+}
+
+int main(){
+    int (*operation)(int, int) = Add;
+
+    operation = [](int a, int b) {
+        return a * b;
+    };  // ERROR: capturing lambda? No.
+        // Actually VALID: non-capturing lambda converts to function pointer.
+
+    std::cout << operation(10, 20);
+
+    return 0;
+}
+
+Important correction: A non-capturing lambda can convert to a compatible function pointer. Therefore, the above assignment is valid.
+
+To demonstrate what a function pointer cannot do, try a capturing lambda:
+
+int multiplier = 5;
+int (*operation)(int, int) = [multiplier](int a, int b) {
+    return (a + b) * multiplier;
+};  // ERROR: capturing lambda cannot convert to function pointer
+
+
+How can we make the capturing lambda work? Use std::function.
+#include <iostream>
+#include <functional>
+int main(){
+    int multiplier = 5;
+    std::function<int(int, int)> operation =
+        [multiplier](int a, int b)
+        {
+            return (a + b) * multiplier;
+        };
+
+    std::cout << operation(10, 20);
+
+    return 0;
+}
+
+
+
+B. Functor
+#include <iostream>
+class Addition{
+    int multiplier;
+
+  public:
+    Addition(int m) : multiplier(m) {}
+
+    int operator()(int a, int b) const{
+        return (a + b) * multiplier;
+    }
+};
+
+int main(){
+    Addition operation(5);
+
+    std::cout << operation(10, 20);
+
+    return 0;
+}
+/*
+Output:
+150
+*/
+
+Exact difference:
+- Function pointer cannot directly store a capturing lambda.
+- A functor can maintain internal state through its member variables.
+- A function pointer cannot directly store a class object as its callable.
+
+
+2. Function Pointer vs std::function
+Key difference: A function pointer stores a function address, whereas std::function can store different compatible callable types.
+
+A. Function Pointer
+#include <iostream>
+int Add(int a, int b){
+    return a + b;
+}
+
+int main(){
+    int (*operation)(int, int) = Add;
+
+    int multiplier = 5;
+
+    operation = [multiplier](int a, int b) {
+        return (a + b) * multiplier;
+    };  // ERROR
+
+    return 0;
+}
+
+
+Note:  Compilation error - Even with mutable, this does not work.
+
+int main(){
+    int (*operation)(int, int) = Add;
+    
+    int multiplier = 5;
+    
+    int (*operation)(int, int) = [multiplier](int a, int b) mutable{
+        multiplier++;
+        return (a + b) * multiplier;
+     };  // ERROR
+   return 0;
+}
+
+
+Similarly: Even capturing by reference does not work.
+
+int main(){
+    int (*operation)(int, int) = Add;
+    
+    int multiplier = 5;
+
+    int (*operation)(int, int) = [&multiplier](int a, int b){
+        return (a + b) * multiplier;
+    };// ERROR
+    
+   return 0;
+}
+
+
+
+
+
+B. std::function
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    std::function<int(int, int)> operation = Add;
+
+    std::cout << operation(10, 20) << '\n';
+
+    int multiplier = 5;
+
+    operation = [multiplier](int a, int b) {
+        return (a + b) * multiplier;
+    };
+
+    std::cout << operation(10, 20) << '\n';
+
+    return 0;
+}
+
+
+Output:
+30
+150
+
+
+Exact difference:
+- Function pointer cannot directly store a capturing lambda.
+- std::function can store a capturing lambda.
+- std::function can also store functors and std::bind results.
+- A function pointer has a narrower set of supported callable types.
+
+3. Functor vs std::function
+Key difference: A functor is the actual callable object; std::function is a wrapper capable of storing that object.
+A. Functor
+#include <iostream>
+
+class Addition
+{
+public:
+    int operator()(int a, int b) const
+    {
+        return a + b;
+    }
+};
+
+int main()
+{
+    Addition operation;
+
+    operation = [](int a, int b) {
+        return a * b;
+    };  // ERROR
+
+    return 0;
+}
+
+
+Why does this fail?
+
+operation is an object of class Addition. It cannot be reassigned to a different lambda closure object.
+B. std::function
+#include <iostream>
+#include <functional>
+
+class Addition
+{
+public:
+    int operator()(int a, int b) const
+    {
+        return a + b;
+    }
+};
+
+int main()
+{
+    std::function<int(int, int)> operation = Addition{};
+
+    std::cout << operation(10, 20) << '\n';
+
+    operation = [](int a, int b) {
+        return a * b;
+    };
+
+    std::cout << operation(10, 20) << '\n';
+
+    return 0;
+}
+
+
+Output:
+30
+200
+
+
+Exact difference:
+- A functor variable has its specific class type.
+- You cannot directly replace that object with an unrelated lambda.
+- std::function can replace its stored callable with another compatible callable.
+
+4. std::bind vs std::invoke
+Key difference: std::bind prepares a callable for later execution, whereas std::invoke executes a callable immediately.
+A. std::bind
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    auto operation = std::bind(Add, 10, 20);
+
+    int result = operation();
+
+    std::cout << result << '\n';
+
+    return 0;
+}
+
+
+Output:
+30
+
+
+B. std::invoke
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    auto operation = std::invoke(Add, 10, 20);
+
+    std::cout << operation << '\n';
+
+    return 0;
+}
+
+
+Output:
+30
+
+
+Exact difference:
+- std::bind creates a callable object that can be executed later.
+- std::invoke executes the callable immediately.
+- std::invoke does not bind arguments for future calls.
+- std::bind supports placeholders to leave some arguments open.
+
+5. std::function vs std::invoke
+Key difference: std::function stores a callable; std::invoke executes a callable.
+A. std::function
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    std::function<int(int, int)> operation = Add;
+
+    int result = operation(10, 20);
+
+    std::cout << result << '\n';
+
+    return 0;
+}
+
+
+B. std::invoke
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    int result = std::invoke(Add, 10, 20);
+
+    std::cout << result << '\n';
+
+    return 0;
+}
+
+
+Exact difference:
+- std::function creates a wrapper that stores a callable for repeated use.
+- std::invoke directly executes a callable without creating a storage wrapper.
+- std::invoke can also execute member functions and access member data through pointers to members.

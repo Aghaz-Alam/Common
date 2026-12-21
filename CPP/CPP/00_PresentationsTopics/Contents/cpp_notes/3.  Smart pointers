@@ -1,0 +1,44 @@
+| SmartPointers | unique_ptr, shared_ptr, weak_ptr, custom deleters, control blocks, cycles, make_shared and make_unique. |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+
+
+
+
+Function-pointer deleter
+#include <iostream>
+#include <memory>
+
+class Resource{
+  public:
+    int id;
+    explicit Resource(int i) : id(i)
+    {
+    }
+};
+
+void destroyResource(Resource* p){
+    std::cout << "Destroy " << p->id << '\n';
+    delete p;
+}
+
+int main(){
+    std::unique_ptr<Resource, void(*)(Resource*)> r{
+        new Resource{9}, &destroyResource
+    };
+
+    std::cout << r->id << '\n';
+  return 0;
+}
+/*
+Output:
+9
+Destroy 9
+
+Explanation:
+1. Resource is a class with an integer data member id.
+2. destroyResource() is a custom deleter function.
+3. unique_ptr uses a function pointer to specify the custom deleter.
+4. The resource ID (9) is printed first.
+5. When unique_ptr goes out of scope, destroyResource() is automatically called.
+6. The custom deleter releases the dynamically allocated Resource object using delete.
+*/

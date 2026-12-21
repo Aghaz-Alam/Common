@@ -1,2 +1,0 @@
-| SmartPointers | unique_ptr, shared_ptr, weak_ptr, custom deleters, control blocks, cycles, make_shared and make_unique. |
-| -------------- | ------------------------------------------------------------------------------------------------------- |

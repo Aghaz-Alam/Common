@@ -1,3 +1,4 @@
+/*
 //Fixed Size Queue
 #include <iostream>
 #include <stdexcept>
@@ -149,7 +150,7 @@ Caught: Queue is empty!
 
 
 
-
+/*
 // Dynamic  Queue 
 #include <iostream>
 #include <stdexcept>

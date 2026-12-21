@@ -1,0 +1,1338 @@
+C++ Lambdas and Callable Objects covers the following topics:
+1. Callable Objects – Overview
+2. Normal Functions
+3. Function Pointers
+4. Lambda Expressions, Capture and Lifetime
+5. Generic Lambdas
+6. Init-Capture (Generalized Lambda Capture)
+7. Functors (Function Objects)
+8. std::function
+9. std::bind
+10. std::invoke (C++17)
+
+1. Callable Objects – Overview
+A callable object is any object or function that can be invoked using function-call syntax.
+
+Syntax: operation();
+Different Callable Forms in C++
+    1. Normal Functions: Regular functions that can be called by their name.
+    2. Function Pointers: Pointers that store the address of a function.
+    3. Lambda Expressions: Anonymous functions that can capture variables from their surrounding scope.
+    4. Function Objects (Functors): Objects of classes that overload the operator() function.
+    5. std::function: A general-purpose wrapper that can store different callable types with a compatible signature.
+    6. std::bind: Creates a callable object by binding arguments to an existing callable.
+C++17: std::invoke
+std::invoke provides a common interface for invoking different callable types, including functions, function pointers, lambdas, functors, and pointers to members.
+
+2. Normal Function
+A normal function is a named function that can be called directly using its name.
+
+#include <iostream>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    int result = Add(10, 20);
+    std::cout << "Result: " << result << '\n';     //Result: 30
+  return 0;
+}
+
+3. Function Pointer
+A function pointer stores the address of a function and allows us to call that function through the pointer.
+
+#include <iostream>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    int (*operation)(int, int) = Add;          
+    int result = operation(10, 20);
+    std::cout << "Result: " << result << '\n';     //Result: 30
+  return 0;
+}
+Note: 
+It points only to the compatible functions such as Add or Subtract
+It cannot directly store a capturing lambda or a functor object.
+
+4. Lambda Expressions, Capture and Lifetime
+A lambda expression is an anonymous function expression that creates a callable object.
+Anonymous means that we do not need to give it a conventional function name.
+
+Syntax:
+[capture-list](parameters) -> return_type{
+// body
+}
+
+Component
+Meaning
+[capture-list] -Specifies which external variables the lambda can access.
+(parameters)   -Specifies input parameters.
+-> return_type -Specifies the return type (optional in most cases).
+{ }
+Function body-Contains the statements executed by the lambda
+
+#include <iostream>
+int main(){
+    auto operation = [](int a, int b){
+        return a + b;
+    };
+    int result = operation(10, 20);
+    std::cout << "Result: " << result;           //Result: 30
+  return 0;
+}
+
+Lambda Capture Syntax
+Syntax
+Meaning
+Lifetime consequence
+[]
+Captures nothing
+No local variables are captured.
+[x]
+Captures x by value
+Closure owns a copy of x.
+[&x]
+Captures x by reference
+x must outlive every use of the closure.
+[=]
+Default capture by value
+Used local variables are captured by value.
+[&]
+Default capture by reference
+Used local variables are captured by reference.
+[=, &x]
+Default value capture; x by reference
+x must outlive every use of the closure.
+[&, x]
+Default reference capture; x by value
+x is copied; other used locals are borrowed.
+[this]
+Captures the this pointer
+The original object must remain alive when accessed.
+[*this]
+Captures a copy of the current object (C++17)
+Closure owns a copy of the object.
+Note: The correct syntax is [&x], not [&x;]. Similarly, [=, &x] and [&, x] do not use semicolons inside the capture list.
+
+1. Empty Capture – []
+#include <iostream>
+
+int main(){
+    auto operation = [](){
+        return 10 + 20;
+    };
+    int result = operation();
+    std::cout << "Result: " << result;  //Output: Result: 30
+  return 0;
+}
+2. Capture by Value – [a, b]
+#include <iostream>
+int main(){
+    int a = 10;
+    int b = 20;
+
+    auto operation = [a, b](){
+        return a + b;
+    };
+    int result = operation();
+    std::cout << "Result: " << result;   //Output: Result: 30
+
+    return 0;
+}
+
+3. Capture by Reference – [&a, &b]
+#include <iostream>
+int main(){
+    int a = 10;
+    int b = 20;
+
+    auto operation = [&a, &b](){
+        a += 5;
+        b += 5;
+        return a + b;
+    };
+
+    int result = operation();
+    std::cout << "Result: " << result << '\n';   //Result: 40
+
+   return 0;
+}
+
+4. Default Capture by Value – [=]
+#include <iostream>
+
+int main()
+{
+    int a = 10;
+    int b = 20;
+
+    auto operation = [=]()
+    {
+        return a + b;
+    };
+
+    int result = operation();
+
+    std::cout << "Result: " << result;  //Output: Result: 30
+
+    return 0;
+}
+
+5. Default Capture by Reference – [&]
+#include <iostream>
+
+int main()
+{
+    int a = 10;
+    int b = 20;
+
+    auto operation = [&]()
+    {
+        a += 5;
+        b += 5;
+
+        return a + b;
+    };
+
+    int result = operation();
+
+    std::cout << "Result: " << result; //Output: Result: 4
+
+    return 0;
+}
+
+6. Mixed Capture – [=, &a]
+#include <iostream>
+
+int main()
+{
+    int a = 10;
+    int b = 20;
+
+    auto operation = [=, &a]()
+    {
+        a += 5;
+
+        return a + b;
+    };
+
+    int result = operation();
+
+    std::cout << "Result: " << result << '\n';   //Result: 35
+    std::cout << "Original a: " << a << '\n';    //Original a: 15
+
+    return 0;
+}
+
+7. Mixed Capture – [&, b]
+#include <iostream>
+
+int main()
+{
+    int a = 10;
+    int b = 20;
+
+    auto operation = [&, b]()
+    {
+        a += 5;
+
+        return a + b;
+    };
+
+    int result = operation();
+
+    std::cout << "Result: " << result << '\n';  //Result: 35
+    std::cout << "Original a: " << a << '\n';   //Original a: 15
+
+    return 0;
+}
+
+8. Capture this Pointer – [this]
+#include <iostream>
+
+class Calculator
+{
+private:
+    int a;
+    int b;
+
+public:
+    Calculator(int x, int y) : a(x), b(y) {}
+
+    void calculate()
+    {
+        auto operation = [this]()
+        {
+            return a + b;
+        };
+
+        std::cout << "Result: " << operation() << '\n'; //Output: Result: 30
+    }
+};
+
+int main()
+{
+    Calculator obj(10, 20);
+
+    obj.calculate();
+
+    return 0;
+}
+
+
+9. Capture Object Copy – [*this] (C++17)
+#include <iostream>
+class Calculator{
+    int a;
+    int b;
+  public:
+    Calculator(int x, int y) : a(x), b(y) {}
+    void calculate(){
+        auto operation = [*this](){
+            return a + b;
+        };
+        a = 100;
+        b = 200;
+        std::cout << "Snapshot Result: "<< operation() << '\n';
+        std::cout << "Original Result: "<< a + b << '\n';
+    }
+};
+int main(){
+    Calculator obj(10, 20);
+    obj.calculate();
+  return 0;
+}
+/*
+Snapshot Result: 30
+Original Result: 300
+*/
+
+Mutable Lambda: Modifying Captured Copies
+#include <iostream>
+using namespace std;
+int main(){
+    int number = 100;
+    auto display = [number]() mutable{
+        number = 500;
+        cout << "Inside lambda: "<< number << endl;
+    };
+    display();
+    cout << "Outside lambda: "<< number << endl;
+    return 0;
+}
+/*
+Inside lambda: 500
+Outside lambda: 100
+*/
+Why do we use lambdas?
+    • Avoid writing small separate functions.
+    • Keep an operation near the code that uses it.
+    • Pass behaviour to algorithms and callbacks.
+    • Capture local variables when required.
+    • Write generic operations.
+A) Avoid Writing Small Separate Functions
+Meaning: Instead of creating a separate named function for a small operation, we can define and execute it directly using a lambda.
+Without lambda:
+#include <iostream>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    std::cout << "Result: " << Add(10, 20) << '\n';   //Result: 30
+    return 0;
+}
+
+Using lambda:
+#include <iostream>
+int main(){
+    auto operation = [](int a, int b){
+        return a + b;
+    };
+    std::cout << "Result: " << operation(10, 20) << '\n';  //Result: 30
+  return 0;
+}
+Why use it? No need to create a separate named function for a small, one-time operation.
+B) Keep an Operation Near the Code That Uses It
+Meaning: A lambda allows us to define the operation exactly where it is needed, improving readability and keeping related logic together.
+#include <iostream>
+int main(){
+    int temperature = 35;
+    auto checkTemperature = [](int value){
+        if (value > 30)
+            std::cout << "High Temperature\n";
+        else
+            std::cout << "Normal Temperature\n";
+    };
+    checkTemperature(temperature);
+   return 0;
+}
+/*
+Output: High Temperature
+Why use it? The temperature-checking logic stays close to the code that uses it instead of being placed in a separate function.
+*/
+C) Pass Behaviour to Algorithms and Callbacks
+Meaning: Lambdas allow us to pass custom operations to algorithms or other functions.
+#include <iostream>
+#include <algorithm>
+int main(){
+    int readings[] = {25, 35, 20, 40, 30};
+    std::for_each(readings, readings + 5, [](int value){
+        std::cout << "Sensor Reading: " << value << '\n';
+    });
+  return 0;
+}
+/*
+Output:
+Sensor Reading: 25
+Sensor Reading: 35
+Sensor Reading: 20
+Sensor Reading: 40
+Sensor Reading: 30
+*/
+Why use it? We can pass behaviour directly to algorithms such as std::for_each, std::sort, and std::find_if without creating separate functions.
+D) Capture Local Variables When Required
+Meaning: Lambdas can access local variables from their surrounding scope using value or reference capture.
+#include <iostream>
+int main(){
+    int baseValue = 100;
+    auto operation = [baseValue](int value){
+        return baseValue + value;
+    };
+    std::cout << "Result: " << operation(50) << '\n';  //Result: 150
+   return 0;
+}
+Why use it? The lambda can use local variables without passing every value as a function parameter. Here, baseValue is captured by value.
+Captureless Lambda to Function Pointer
+A captureless lambda can be converted into a compatible ordinary function pointer.
+A capturing lambda cannot be directly converted into an ordinary function pointer because the function pointer has no mechanism to store the lambda's captured state.
+#include <iostream>
+
+int main()
+{
+    int (*operation)(int, int) =
+        [](int a, int b)
+        {
+            return a + b;
+        };
+
+    int result = operation(10, 20);
+
+    std::cout << "Result: " << result << '\n';
+
+    return 0;
+}
+
+
+Explanation:
+    • The lambda has an empty capture list [].
+    • The compiler allows it to convert to a compatible function pointer.
+    • operation stores the function pointer.
+    • We invoke the lambda's generated function through operation(10, 20).
+This conversion is available for captureless lambdas; a capturing lambda needs a wrapper such as std::function if it must be stored with its captured state.
+
+
+5. Generic Lambdas
+Meaning: Generic lambdas use auto parameters to accept different data types without writing separate lambda expressions for each type.
+a) One lambda, several types
+The same callable accepts an integer, a floating-point value and a string literal.
+#include <iostream>
+#include <string>
+int main(){
+    auto display = [](const auto& value){
+        std::cout << "Value: " << value << '\n';
+    };
+    display(100);
+    display(25.5);
+    display(std::string("Sensor"));
+  return 0;
+}
+/*
+Output:
+Value: 100
+Value: 25.5
+Value: Sensor
+*/
+Why use it? The same lambda can work with different data types. Generic lambda parameters using auto were introduced in C++14.
+
+b) Generic lambda as sorting predicate
+The auto parameters are deduced from the vector's element type. 
+The lambda is still generic even if this particular call uses integers only.
+#include <algorithm>
+#include <iostream>
+#include <vector>
+int main(){
+   std::vector<int> data{40, 10, 30, 20};
+   std::sort(data.begin(), data.end(), [](const auto& a, const auto& b) { return a < b; });
+   for (int value : data) 
+      std::cout << value << ' ';
+}
+/*
+Output
+10 20 30 40
+*/
+
+c) Multiple generic parameters
+Each auto parameter is independently deduced. 
+The operation in the body must be valid for the types passed together.
+#include <iostream>
+#include <string>
+int main(){
+   auto combine = [](const auto& a, const auto& b) {
+     return a + b;
+   };
+   std::cout << combine(10, 20) << '\\n';
+   std::cout << combine(std::string("CAN"), std::string(" FD")) << '\\n';
+}
+/*
+Output
+30
+CAN FD
+*/
+
+d) Forwarding generic lambda
+auto&& is a forwarding reference here. 
+std::forward preserves the argument's value category when forwarding it onward.
+#include <iostream>
+#include <utility>
+void process(int&) { std::cout << "lvalue\\n"; }
+void process(int&&) { std::cout << "rvalue\\n"; }
+int main(){
+   auto forwardCall = [](auto&& value) {
+     process(std::forward<decltype(value)>(value));
+   };
+   int n = 5;
+   forwardCall(n);
+   forwardCall(10);
+}
+/*
+Output
+lvalue
+rvalue
+
+Note: auto&& alone does not forward. std::forward performs the forwarding
+*/
+
+6. Init-Capture (Generalized Lambda Capture)
+Init-capture allows us to initialize a new variable directly in the lambda capture list.
+It is useful for:
+    1. Creating a captured variable with a different name.
+    2. Capturing the result of an expression.
+    3. Moving an object into a lambda.
+    4. Transferring ownership to an asynchronous task.
+1. Different variable name
+#include <iostream>
+using namespace std;
+int main(){
+    int number = 100;
+    auto display = [value = number](){
+        cout << "Captured value: " << value << endl;     //Captured value: 100
+    };
+    display();
+    return 0;
+}
+
+2: Expression initialization
+#include <iostream>
+using namespace std;
+int main(){
+    int number = 10;
+    auto display = [value = number * 10](){
+        cout << "Value: " << value << endl;         //Value: 100
+    };
+    display();
+   return 0;
+}
+
+3: Move ownership into lambda
+#include <iostream>
+#include <memory>
+#include <utility>
+using namespace std;
+int main(){
+    auto ptr = make_unique<int>(500);
+    auto task = [data = move(ptr)](){
+        cout << "Stored value: " << *data << endl;
+    };
+    cout << "Original pointer: " << (ptr ? "Valid" : "Empty") << endl;
+    task();
+  return 0;
+}
+/*
+Original pointer: Empty
+Stored value: 500
+*/
+Init-capture is this used?
+    • Thread tasks.
+    • Asynchronous operations.
+    • Callbacks that need to own their data.
+    • Moving large objects into deferred operations
+1. Thread Tasks: Passing task data to a thread
+When executing a task in a separate thread, we may need to pass data into the lambda. Init-capture allows the lambda to maintain its own copy of that data.
+#include <iostream>
+#include <thread>
+#include <string>
+int main(){
+    std::string taskName = "Sensor Data Processing";
+    std::thread worker(
+        [task = taskName](){
+            std::cout << "Executing Task: "<< task << '\n';
+        }
+    );
+    worker.join();
+    std::cout << "Main thread completed\n";
+  return 0;
+}
+/*
+Output:
+Executing Task: Sensor Data Processing
+Main thread completed
+
+How does it work?
+    • taskName is the original string.
+    • [task = taskName] creates a new variable named task inside the lambda.
+    • The value of taskName is copied into task.
+    • The thread executes the lambda independently.
+    • The lambda uses its own captured copy of the string.
+*/
+
+2. Asynchronous Operations: Asynchronous sensor data processing
+Sometimes we want to execute an operation asynchronously without depending on local variables that might no longer exist.
+Init-capture allows us to transfer the required data into the lambda.
+#include <iostream>
+#include <future>
+#include <string>
+int main(){
+    std::string sensorData = "Temperature: 35.5";
+    std::future<void> result = std::async(
+        std::launch::async,
+        [data = sensorData](){
+            std::cout << "Processing: " << data << '\n';
+        }
+    );
+    result.get();
+    std::cout << "Main function completed\n";
+   return 0;
+}
+/*
+Output: 
+Processing: Temperature: 35.5
+Main function completed
+
+How does it work?
+    • std::async() starts an asynchronous operation.
+    • [data = sensorData] copies the original string into the lambda.
+    • The lambda processes its own captured data.
+    • std::future represents the result or completion of the asynchronous operation.
+    • result.get() waits for completion.
+*/
+
+3. Callbacks That Need to Own Their Data: Callback storing its own data
+A callback may execute later, after the function that created it has already finished.
+If the callback captures a local variable by reference, that reference may become invalid.
+Init-capture solves this by storing an independent copy of the required data inside the lambda.
+#include <iostream>
+#include <functional>
+#include <string>
+std::function<void()> createCallback(){
+    std::string message = "Vehicle Started";
+    return [data = message](){
+        std::cout << "Callback Message: "<< data << '\n';
+    };
+}
+int main(){
+    std::function<void()> callback = createCallback();
+    std::cout << "Callback created\n";
+    callback();
+  return 0;
+}
+/*
+Output:
+Callback created
+Callback Message: Vehicle Started
+How does it work?
+    1. createCallback() creates a local string named message.
+    2. [data = message] copies the string into the lambda.
+    3. The function returns the lambda.
+    4. The original local variable message is destroyed when the function returns.
+    5. The callback still works because it owns its captured copy.
+*/
+4. Moving Large Objects into Deferred Operations: Moving a large vector into a lambda
+Suppose we have a large object containing thousands or millions of elements.
+Copying that object into a lambda can be expensive.
+Instead, init-capture allows us to move the object into the lambda using std::move().
+This transfers ownership of the object's resources instead of copying its entire contents.
+#include <iostream>
+#include <vector>
+#include <future>
+#include <utility>
+int main(){
+    std::vector<int> sensorBuffer(1000000, 100);
+    std::cout << "Original Buffer Size: " << sensorBuffer.size() << '\n';
+    auto task = std::async(
+        std::launch::deferred,
+        [data = std::move(sensorBuffer)](){
+            std::cout << "Processing Buffer Size: " << data.size() << '\n';
+            std::cout << "First Sensor Value: " << data[0] << '\n';
+        }
+    );
+    std::cout << "Lambda created successfully\n";
+    task.get();
+  return 0;
+}
+/*
+Output:
+Original Buffer Size: 1000000
+Lambda created successfully
+Processing Buffer Size: 1000000
+First Sensor Value: 100
+
+How does it work?
+    • sensorBuffer contains one million integer elements.
+    • [data = std::move(sensorBuffer)] moves the vector into the lambda.
+    • The lambda now owns the vector's resources.
+    • No element-by-element copy of the vector is required.
+    • std::launch::deferred means the operation executes when task.get() is called.
+    • The lambda processes the moved vector.
+*/
+
+The difference is the name and initialization mechanism:
+    • Normal capture uses the existing variable name value.
+    • Init-capture creates a separate captured variable named data.
+1. Normal Capture – Uses the Existing Variable Name
+#include <iostream>
+int main(){
+    int sensorValue = 100;
+    // Normal Capture
+    auto lambda = [sensorValue](){
+        std::cout << "Captured Value: "<< sensorValue << '\n';
+    };
+    sensorValue = 200;
+    std::cout << "Original Variable: "<< sensorValue << '\n';
+    lambda();
+  return 0;
+}
+/*
+Output:
+Original Variable: 200
+Captured Value: 100
+
+Explanation:
+[sensorValue]
+    • sensorValue is already declared outside the lambda.
+    • We capture the existing variable using its original name.
+    • The lambda captures a copy of its value (100).
+    • We cannot rename the captured variable in normal capture.
+    • Even after changing the original variable to 200, the lambda retains 100.
+Key point: Normal capture uses the existing variable name sensorValue.
+*/
+
+2. Init-Capture – Creates a Separate Captured Variable Name
+#include <iostream>
+int main(){
+    int sensorValue = 100;
+    // Init-Capture
+    auto lambda = [data = sensorValue](){
+        std::cout << "Captured Data: "<< data << '\n';
+    };
+    sensorValue = 200;
+    std::cout << "Original Variable: "<< sensorValue << '\n';
+
+    lambda();
+  return 0;
+}
+/*
+Output:
+Original Variable: 200
+Captured Data: 100
+
+Explanation:
+[data = sensorValue]
+    • sensorValue is already declared outside the lambda.
+    • data is a new captured variable created inside the lambda's capture list.
+    • Its type is automatically deduced as int.
+    • The value of sensorValue (100) is copied into data.
+    • The lambda uses data, not sensorValue.
+    • Changing the original variable does not affect the captured value.
+Key point: Init-capture creates a separate captured variable named data, initialized using the existing variable sensorValue.
+*/
+7. Functors (Function Objects)
+A function object is an object of a class that overloads the function call operator operator().
+a) Basic functor
+A functor can perform an operation just like a normal function. Here, the Addition class overloads operator() to add two integers.
+
+#include <iostream>
+class Addition{
+  public:
+    int operator()(int a, int b) const{
+        return a + b;
+    }
+};
+
+int main()
+{
+    Addition operation;
+
+    int result = operation(10, 20);
+
+    std::cout << "Result: " << result << '\n';    //Result: 30
+
+    return 0;
+}
+Explanation:
+    • Addition is a class that overloads operator().
+    • operation is an object of the Addition class.
+    • operation(10, 20) internally calls operation.operator()(10, 20).
+    • The operator returns the sum of the two integers.
+b) Stateful functor
+A stateful functor stores data inside its object. 
+Here, the configured threshold is stored in the limit data member.
+#include <iostream>
+
+class TemperatureCheck
+{
+    double limit;
+
+public:
+    explicit TemperatureCheck(double value) : limit(value) {}
+
+    bool operator()(double value) const
+    {
+        return value > limit;
+    }
+};
+
+int main()
+{
+    TemperatureCheck check(85.0);
+
+    std::cout << std::boolalpha;
+
+    std::cout << check(80.0) << '\n';
+    std::cout << check(90.0) << '\n';
+
+    return 0;
+}
+
+Explanation:
+    • The constructor initializes the threshold to 85.0.
+    • check(80.0) checks whether 80 is greater than 85.
+    • check(90.0) checks whether 90 is greater than 85.
+    • The const call operator does not modify the object's state.
+
+c) Functor with mutable state
+A functor can maintain and update its internal state every time it is called.
+#include <iostream>
+
+class FrameCounter
+{
+    int count;
+
+public:
+    FrameCounter() : count(0) {}
+
+    int operator()(int id)
+    {
+        ++count;
+
+        std::cout << "Frame " << id << ": " << count << '\n';
+
+        return count;
+    }
+};
+
+int main()
+{
+    FrameCounter counter;
+
+    counter(10);
+    counter(20);
+    counter(30);
+
+    return 0;
+}
+Explanation:
+    • count is initialized to zero.
+    • Each call to counter() increments the internal count.
+    • The same object maintains its state between function calls.
+    • The call operator is non-const because it modifies count.
+
+
+
+d) Templated functor
+A templated call operator allows a functor to accept different data types without creating separate functions for each type.
+#include <iostream>
+
+class Display
+{
+public:
+    template <typename T>
+    void operator()(const T& value) const
+    {
+        std::cout << value << '\n';
+    }
+};
+
+int main()
+{
+    Display show;
+
+    show(42);
+    show(3.5);
+    show("Diagnostic");
+
+    return 0;
+}
+Explanation:
+    • operator() is a function template.
+    • T is deduced from the argument passed to the functor.
+    • The same Display object accepts an integer, a floating-point value and a string literal.
+    • This is similar to a C++14 generic lambda.
+e) Functor with std::function
+A functor can be stored inside std::function when its call signature is compatible.
+#include <iostream>
+#include <functional>
+
+class Addition
+{
+public:
+    int operator()(int a, int b) const
+    {
+        return a + b;
+    }
+};
+
+int main()
+{
+    Addition add;
+
+    std::function<int(int, int)> operation = add;
+
+    int result = operation(10, 20);
+
+    std::cout << "Result: " << result << '\n';
+
+    return 0;
+}
+Explanation:
+    • add is a functor object.
+    • std::function<int(int, int)> can store a callable that accepts two integers and returns an integer.
+    • The functor is stored inside operation.
+    • We invoke it through operation(10, 20).
+
+
+8. std::function
+std::function is a general-purpose polymorphic wrapper that can store different callable objects with a compatible function signature.
+a) Store a normal function
+A normal function can be assigned directly to a std::function object.
+#include <iostream>
+#include <functional>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    std::function<int(int, int)> operation = Add;
+
+    int result = operation(10, 20);
+    std::cout << "Result: " << result << '\n';       //Result: 30
+    return 0;
+}
+//Explanation: operation stores the Add() function. We invoke it using the std::function object rather than calling Add() directly.
+
+b) Store a function pointer
+A function pointer can also be stored in std::function.
+#include <iostream>
+#include <functional>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    int (*functionPtr)(int, int) = Add;
+    std::function<int(int, int)> operation = functionPtr;
+    int result = operation(10, 20);
+    std::cout << "Result: " << result << '\n';
+    return 0;
+}
+//Explanation: functionPtr stores the address of Add(). The std::function object then stores this function pointer and provides a common interface to invoke it.
+
+c) Store a lambda expression
+A lambda expression can be assigned directly to std::function when its signature is compatible.
+#include <iostream>
+#include <functional>
+int main(){
+    std::function<int(int, int)> operation = [](int a, int b){
+            return a + b;
+    };
+    int result = operation(10, 20);
+    std::cout << "Result: " << result << '\n';
+    return 0;
+}
+//Explanation: The lambda performs the addition. std::function stores the lambda's callable object and allows it to be invoked through operation().
+
+d) Store a functor (function object)
+A functor is a class object that overloads the function-call operator operator().
+#include <iostream>
+#include <functional>
+class Addition{
+  public:
+    int operator()(int a, int b) const {
+        return a + b;
+    }
+};
+int main(){
+    Addition add;
+    std::function<int(int, int)> operation = add;
+    int result = operation(10, 20);
+    std::cout << "Result: " << result << '\n';
+    return 0;
+}
+//Explanation: The Addition object behaves like a function because it overloads operator(). std::function stores this object and invokes its call operator.
+e) Store a std::bind expression
+A std::bind expression creates a callable object by binding arguments to another callable. Its result can also be stored in std::function if the resulting signature is compatible.
+#include <iostream>
+#include <functional>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    std::function<int()> operation = std::bind(Add, 10, 20);
+    int result = operation();
+    std::cout << "Result: " << result << '\n';
+    return 0;
+}
+//Explanation: std::bind fixes both arguments as 10 and 20. Therefore, the resulting callable takes no arguments and returns an int, matching std::function<int()>.
+
+f) Store a capturing lambda
+std::function can store capturing lambdas, including lambdas that capture variables by value.
+#include <iostream>
+#include <functional>
+int main(){
+    int value = 10;
+    std::function<int(int, int)> operation =
+        [value](int a, int b){
+            return a + b + value;
+        };
+    int result = operation(10, 20);
+    std::cout << "Result: " << result << '\n';
+    return 0;
+}
+//Explanation: The lambda captures value by value. When invoked, it adds the two arguments and the captured value: \[ 10 + 20 + 10 = 40 \]
+
+g) Replace callable targets at runtime
+The same std::function object can store different callable types during program execution, provided they have compatible signatures.
+#include <iostream>
+#include <functional>
+int Add(int a, int b){
+    return a + b;
+}
+class Multiply{
+  public:
+    int operator()(int a, int b) const{
+        return a * b;
+    }
+};
+int main(){
+    std::function<int(int, int)> operation = Add;
+    std::cout << operation(10, 20) << '\n';
+    operation = Multiply{};
+    std::cout << operation(10, 20) << '\n';
+    operation = [](int a, int b){
+        return a - b;
+    };
+    std::cout << operation(10, 20) << '\n';
+    return 0;
+}
+/*Explanation:
+    1. Initially, operation stores the Add() function.
+    2. Next, it stores a Multiply functor object.
+    3. Finally, it stores a lambda expression that performs subtraction.
+The variable remains the same, but its stored callable target changes.
+*/
+h) Empty std::function
+A default-constructed std::function does not contain a callable target.
+Calling it without assigning a target throws std::bad_function_call. We can check whether it contains a target before invoking it.
+#include <iostream>
+#include <functional>
+int main(){
+    std::function<int(int, int)> operation;
+    if (operation){
+        std::cout << operation(10, 20) << '\n';
+    }
+    else{
+        std::cout << "No callable registered\n";
+    }
+    return 0;
+}
+Explanation: The if (operation) condition checks whether the std::function object currently contains a callable target.
+i) Callback function using std::function
+std::function is useful when designing APIs that accept different callable types through a common interface.
+#include <iostream>
+#include <functional>
+void Monitor(int value, const std::function<void(int)>& callback){
+    callback(value);
+}
+int main()
+{
+    Monitor(92, [](int temperature)
+    {
+        std::cout << "Temperature: " << temperature << '\n';
+    });
+
+    return 0;
+}
+/*
+Explanation:
+    • Monitor() accepts a callback with the signature void(int).
+    • A lambda is passed as the callback.
+    • Monitor() invokes the callback with the value 92.
+    • The lambda receives and displays the temperature.
+*/
+
+
+
+The same std::function variable can store:
+    • A normal function.
+    • A lambda expression.
+    • A capturing lambda.
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    std::function<int(int, int)> operation;
+
+    operation = Add;                                          //A normal function.
+
+    operation = [](int a, int b) {                        //A lambda expression.
+        return a + b;
+    };
+
+    operation = [value = 10](int a, int b) {      //A capturing lambda.
+        return a + b + value;
+    };
+
+    std::cout << operation(10, 20) << '\n';       //30
+
+    return 0;
+}
+
+9. std::bind
+std::bind creates a new callable object by binding arguments to an existing function or callable object.
+a) Binding a Normal Function
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    auto operation = std::bind(Add, 10, 20);
+
+    int result = operation();
+
+    std::cout << "Result: " << result << '\n';       //Result: 30
+
+    return 0;
+}
+//Explanation: std::bind binds both arguments (10 and 20) to the normal function Add. We call operation() without passing any arguments.
+b)Binding a Function Pointer
+#include <iostream>
+#include <functional>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    int (*functionPtr)(int, int) = Add;
+    auto operation = std::bind(functionPtr, 10, 20);
+    int result = operation();
+    std::cout << "Result: " << result << '\n';
+  return 0;
+}
+//Explanation: std::bind binds arguments to the function through its function pointer.
+
+c)Binding a Lambda Expression
+#include <iostream>
+#include <functional>
+
+int main()
+{
+    auto addition = [](int a, int b)
+    {
+        return a + b;
+    };
+
+    auto operation = std::bind(addition, 10, 20);
+
+    int result = operation();
+
+    std::cout << "Result: " << result << '\n';
+
+    return 0;
+}
+//Explanation: std::bind binds arguments to the lambda expression and creates a new callable object.
+
+d) Binding a Function Object (Functor)
+#include <iostream>
+#include <functional>
+
+class Addition
+{
+public:
+    int operator()(int a, int b) const
+    {
+        return a + b;
+    }
+};
+
+int main()
+{
+    Addition operation;
+
+    auto resultFunction = std::bind(operation, 10, 20);
+
+    int result = resultFunction();
+
+    std::cout << "Result: " << result << '\n';
+
+    return 0;
+}
+//Explanation: std::bind binds arguments to the functor, which invokes its overloaded operator()
+
+e) Binding with Placeholders (std::placeholders)
+Meaning: Placeholders reserve positions for arguments that will be supplied when the resulting callable is invoked.
+#include <iostream>
+#include <functional>
+int Add(int a, int b){
+    return a + b;
+}
+int main(){
+    auto operation = std::bind(
+        Add,
+        std::placeholders::_1,
+        20
+    );
+
+    int result = operation(10);
+
+    std::cout << "Result: " << result << '\n';
+
+    return 0;
+}
+/*
+Output:
+Explanation:
+    • std::placeholders::_1 represents the first argument supplied when operation() is called.
+    • 20 is already bound to the second parameter.
+    • operation(10) passes 10 into the first parameter.
+
+*/
+10. std::invoke (C++17)
+std::invoke provides a common way to invoke functions, function pointers, lambdas, functors, and other callable objects.
+a) Invoking a Normal Function
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    int result = std::invoke(Add, 10, 20);
+
+    std::cout << "Result: " << result;   //Result: 30
+
+    return 0;
+}
+//Explanation: std::invoke calls the normal function Add and passes 10 and 20 as arguments.
+
+b) Invoking a Function Pointer
+#include <iostream>
+#include <functional>
+
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    int (*operation)(int, int) = Add;
+
+    int result = std::invoke(operation, 10, 20);
+
+    std::cout << "Result: " << result;                   //Result: 30
+
+    return 0;
+}
+//Explanation: std::invoke calls the function through the function pointer operation.
+
+
+c)Invoking a Lambda Expression
+#include <iostream>
+#include <functional>
+
+int main()
+{
+    auto operation = [](int a, int b)
+    {
+        return a + b;
+    };
+
+    int result = std::invoke(operation, 10, 20);
+
+    std::cout << "Result: " << result;      //Result: 30
+
+    return 0;
+}
+//Explanation: std::invoke executes the lambda and passes 10 and 20 as arguments.
+
+d) Invoking a Function Object (Functor)
+#include <iostream>
+#include <functional>
+
+class Addition
+{
+public:
+    int operator()(int a, int b) const
+    {
+        return a + b;
+    }
+};
+
+int main()
+{
+    Addition operation;
+
+    int result = std::invoke(operation, 10, 20);
+
+    std::cout << "Result: " << result << '\n';
+
+    return 0;
+}
+//Explanation: std::invoke calls the functor's overloaded operator().
+
+e) Invoking std::function
+#include <iostream>
+#include <functional>
+int main(){
+    std::function<int(int, int)> operation =[](int a, int b){
+            return a + b;
+        };
+
+    int result = std::invoke(operation, 10, 20);
+    std::cout << "Result: " << result << '\n';
+   return 0;
+}
+//Explanation: std::invoke executes the callable stored inside the std::function object.
+
+
+

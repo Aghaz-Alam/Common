@@ -1,0 +1,2 @@
+| RAIIAndOwnership | Manage memory, locks, sockets and hardware resources through object lifetime; distinguish owning and borrowed references. |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |

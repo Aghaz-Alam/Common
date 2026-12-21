@@ -1,3 +1,4 @@
+/*
 #include<iostream>
 using namespace std;
 
@@ -198,7 +199,7 @@ After reversing the list: 50 40 25 20 10
 
 
 
-
+//*
 #include<iostream>
 using namespace std;
 

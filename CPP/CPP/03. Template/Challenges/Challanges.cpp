@@ -1,3 +1,4 @@
+/*
 Templates 
 - Normal template 
 - template specialization
@@ -457,7 +458,7 @@ Explanation: Tuple stores Head and inherits Tuple<Tail...>. TupleElement<idx,...
 */
 
 
-
+/*
 2) Implement optional<T> (basic)
 // optional_impl.cpp
 #include <iostream>
@@ -499,7 +500,7 @@ Explanation: Optional stores raw bytes and constructs/destructs T manually; has_
 */
 
 
-
+/*
 3) Implement a simple variant<Ts...> using recursive storage
 This is a compact educational variant (no visitation helpers other than get<T> and holds index).
 
@@ -567,7 +568,7 @@ Explanation: Recursive Variant stores either head or tail variant. get<T>() reso
 */
 
 
-
+/*
 4) Compile-time string length using template metaprogramming (char pack)
 // ct_strlen.cpp
 #include <iostream>
@@ -593,7 +594,7 @@ Explanation: This is a pure-TMP approach: a CTString packs characters into templ
 */
 
 
-
+/*
 5) Implement type trait is_same<T, U>
 // is_same_impl.cpp
 #include <iostream>
@@ -613,7 +614,7 @@ Output
 Explanation: Primary template yields false; specialization for identical types yields true.
 */
 
-
+/*
 6) Build a policy-based design using templates
 // policy_design.cpp
 #include <iostream>
@@ -660,7 +661,7 @@ X.v = 42
 Explanation: Service composes behavior from LoggerPolicy and AllocPolicy. Swapping policies changes behavior without code changes.
 */
 
-
+/*
 7) Write a generic factory using templates (ID -> creation function)
 // generic_factory.cpp
 #include <iostream>
@@ -702,7 +703,7 @@ Explanation: Factory stores creator lambdas keyed by a string (or other key). It
 */
 
 
-
+/*
 8) Implement static polymorphism using CRTP
 // crtp.cpp
 #include <iostream>
@@ -731,7 +732,7 @@ Explanation: CRTP gives compile-time polymorphism: no vtable, calls resolved at 
 */
 
 
-
+/*
 9) Create a "concept-like" SFINAE constraints system (simple requires check)
 // sfinae_concepts.cpp
 #include <iostream>
@@ -772,7 +773,7 @@ has_to_string<B>=0
 Explanation: has_to_string<T> uses SFINAE to detect presence of to_string(). print_as_string is only enabled when the trait is true.
 */
 
-
+/*
 10) Implement type_index → integer mapping using TMP (type list + index_of)
 // type_index_map.cpp
 #include <iostream>

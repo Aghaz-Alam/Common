@@ -1,3 +1,4 @@
+/*
 A queue is a linear data structure that follows the First-In-First-Out (FIFO) principle, 
 meaning that the element inserted first will be the one removed first. 
 
@@ -6,6 +7,7 @@ It is commonly used in scenarios such as scheduling tasks, handling requests, or
 Using std::queue:
 
 C++ provides the std::queue container adapter, which is built on top of a deque or list and already implements the basic queue operations. If you don’t need to implement a custom queue, you can use std::queue as follows:
+*/
 
 #include <iostream>
 #include <queue>
@@ -33,7 +35,7 @@ int main() {
 
 
 
-
+/*
 In C++, you can implement a queue using several methods, but here, we will implement it using a dynamic array 
 (similar to how you might implement a stack using an array) and also explore the use of std::queue from the C++ Standard Library.
 
@@ -172,7 +174,7 @@ Queue size: 3
 Queue capacity: 10
 Queue is not empty
 Queue is empty
-*/
+
 
 
 Advantages of this Custom Implementation:
@@ -291,8 +293,8 @@ Queue is empty
 */
 
 
-
-Circular Queue Implementation:
+/*
+//Circular Queue Implementation:
 #include <iostream>
 #include <stdexcept>  // For exceptions
 using namespace std;
@@ -412,7 +414,7 @@ Dequeued: 20
 Front Element: 30
 Rear Element: 60
 Queue Size: 4
-*/
+
 
 
 Key Characteristics of a Queue in C++:
@@ -551,7 +553,7 @@ Front element after dequeue: 20
 Queue size: 2
 Queue is not empty
 Queue is empty
- */
+ 
 
 When to Use a Queue in C++:
 Task Scheduling: In operating systems or scheduling algorithms, tasks are processed in the order they arrive.
@@ -723,7 +725,7 @@ Queue is empty
 
 
 
-
+/*
 //Custom Queue Implementation Using a Dynamic Array
 #include <iostream>
 #include <stdexcept> // For exceptions
