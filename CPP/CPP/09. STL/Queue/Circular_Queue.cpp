@@ -1,3 +1,355 @@
+//Thread Safe Circular Queue
+#include <iostream>
+#include <vector>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <chrono>
+#include <stdexcept>
+
+using namespace std;
+
+template <typename T>
+class ThreadSafeCircularQueue
+{
+private:
+
+    vector<T> queue;       // Array used to store queue elements
+
+    size_t capacity;       // Maximum queue capacity
+
+    size_t front;          // Index of the next element to remove
+
+    size_t rear;           // Index of the next position to insert
+
+    size_t count;          // Current number of elements
+
+    mutable mutex mtx;     // Protects shared queue data
+
+    condition_variable notFull;   // Wakes producers when space is available
+
+    condition_variable notEmpty;  // Wakes consumers when data is available
+
+    bool stopped;          // Indicates whether queue is shut down
+
+
+public:
+
+    // Constructor
+    ThreadSafeCircularQueue(size_t size)
+        : queue(size),
+          capacity(size),
+          front(0),
+          rear(0),
+          count(0),
+          stopped(false)
+    {
+        // A circular queue must have at least one position
+        if (capacity == 0)
+        {
+            throw invalid_argument("Queue capacity cannot be zero");
+        }
+    }
+
+
+    // Prevent copying because the queue owns synchronization objects
+    ThreadSafeCircularQueue(const ThreadSafeCircularQueue&) = delete;
+
+    ThreadSafeCircularQueue& operator=(
+        const ThreadSafeCircularQueue&) = delete;
+
+
+    // ========================================================
+    // ENQUEUE
+    // Insert an element at the rear
+    // Time Complexity: O(1)
+    // ========================================================
+
+    bool enqueue(const T& value)
+    {
+        {
+            // Acquire mutex before modifying queue
+            unique_lock<mutex> lock(mtx);
+
+            // Wait until queue has space or shutdown occurs
+            notFull.wait(lock, [this]()
+            {
+                return count < capacity || stopped;
+            });
+
+            // Reject insertion after shutdown
+            if (stopped)
+                return false;
+
+            // Insert element at the rear position
+            queue[rear] = value;
+
+            // Move rear to the next circular position
+            rear = (rear + 1) % capacity;
+
+            // Increase the number of elements
+            ++count;
+        }
+
+        // Notify one waiting consumer
+        notEmpty.notify_one();
+
+        return true;
+    }
+
+
+    // ========================================================
+    // DEQUEUE
+    // Remove an element from the front
+    // Time Complexity: O(1)
+    // ========================================================
+
+    bool dequeue(T& result)
+    {
+        {
+            // Acquire mutex
+            unique_lock<mutex> lock(mtx);
+
+            // Wait until an element is available or shutdown occurs
+            notEmpty.wait(lock, [this]()
+            {
+                return count > 0 || stopped;
+            });
+
+            // If queue is empty, no more elements can be consumed
+            if (count == 0)
+                return false;
+
+            // Read the front element
+            result = queue[front];
+
+            // Move front to the next circular position
+            front = (front + 1) % capacity;
+
+            // Decrease the number of elements
+            --count;
+        }
+
+        // Notify one waiting producer that space is available
+        notFull.notify_one();
+
+        return true;
+    }
+
+
+    // ========================================================
+    // GET FRONT
+    // Return the first element without removing it
+    // Time Complexity: O(1)
+    // ========================================================
+
+    bool peek_front(T& result) const
+    {
+        lock_guard<mutex> lock(mtx);
+
+        // Queue is empty
+        if (count == 0)
+            return false;
+
+        // Copy the front element
+        result = queue[front];
+
+        return true;
+    }
+
+
+    // ========================================================
+    // GET REAR
+    // Return the last inserted element without removing it
+    // Time Complexity: O(1)
+    // ========================================================
+
+    bool peek_rear(T& result) const
+    {
+        lock_guard<mutex> lock(mtx);
+
+        // Queue is empty
+        if (count == 0)
+            return false;
+
+        // Calculate the index of the last inserted element
+        size_t rearIndex = (rear - 1 + capacity) % capacity;
+
+        // Copy the rear element
+        result = queue[rearIndex];
+
+        return true;
+    }
+
+
+    // ========================================================
+    // EMPTY
+    // Check whether queue is empty
+    // Time Complexity: O(1)
+    // ========================================================
+
+    bool empty() const
+    {
+        lock_guard<mutex> lock(mtx);
+
+        return count == 0;
+    }
+
+
+    // ========================================================
+    // FULL
+    // Check whether queue is full
+    // Time Complexity: O(1)
+    // ========================================================
+
+    bool full() const
+    {
+        lock_guard<mutex> lock(mtx);
+
+        return count == capacity;
+    }
+
+
+    // ========================================================
+    // SIZE
+    // Return current number of elements
+    // Time Complexity: O(1)
+    // ========================================================
+
+    size_t size() const
+    {
+        lock_guard<mutex> lock(mtx);
+
+        return count;
+    }
+
+
+    // ========================================================
+    // SHUTDOWN
+    // Stop further insertion and wake all waiting threads
+    // ========================================================
+
+    void shutdown()
+    {
+        {
+            lock_guard<mutex> lock(mtx);
+
+            stopped = true;
+        }
+
+        // Wake all waiting producers and consumers
+        notFull.notify_all();
+        notEmpty.notify_all();
+    }
+
+
+    // ========================================================
+    // DISPLAY
+    // Display queue elements from front to rear
+    // ========================================================
+
+    void display() const
+    {
+        lock_guard<mutex> lock(mtx);
+
+        cout << "Queue: ";
+
+        // Start from front
+        size_t index = front;
+
+        // Print exactly count elements
+        for (size_t i = 0; i < count; ++i)
+        {
+            cout << queue[index] << " ";
+
+            // Move circularly to the next position
+            index = (index + 1) % capacity;
+        }
+
+        cout << endl;
+    }
+};
+
+
+// ============================================================
+// PRODUCER
+// Insert elements into the circular queue
+// ============================================================
+
+void producer(ThreadSafeCircularQueue<int>& q)
+{
+    for (int i = 1; i <= 10; ++i)
+    {
+        cout << "Producer: Producing " << i << endl;
+
+        // Enqueue waits automatically if queue is full
+        if (!q.enqueue(i))
+            break;
+
+        this_thread::sleep_for(chrono::milliseconds(300));
+    }
+
+    cout << "\nProducer: Finished producing." << endl;
+
+    // Notify consumers that no more elements will arrive
+    q.shutdown();
+}
+
+
+// ============================================================
+// CONSUMER
+// Remove elements from the circular queue
+// ============================================================
+
+void consumer(ThreadSafeCircularQueue<int>& q)
+{
+    int value;
+
+    while (true)
+    {
+        // Dequeue waits automatically if queue is empty
+        if (!q.dequeue(value))
+            break;
+
+        cout << "Consumer: Consumed " << value << endl;
+
+        this_thread::sleep_for(chrono::milliseconds(700));
+    }
+
+    cout << "\nConsumer: Finished consuming." << endl;
+}
+
+
+// ============================================================
+// MAIN
+// ============================================================
+
+int main()
+{
+    // Create circular queue with capacity 5
+    ThreadSafeCircularQueue<int> q(5);
+
+    // Create producer thread
+    thread producerThread(producer, ref(q));
+
+    // Create consumer thread
+    thread consumerThread(consumer, ref(q));
+
+    // Wait for producer to finish
+    producerThread.join();
+
+    // Wait for consumer to finish
+    consumerThread.join();
+
+    cout << "\nFinal queue size: " << q.size() << endl;
+
+    cout << "Is queue empty? " << boolalpha << q.empty() << endl;
+
+    return 0;
+}
+
+
+
 /*
 A queue is a linear data structure that follows the First-In-First-Out (FIFO) principle, 
 meaning that the element inserted first will be the one removed first. 
@@ -7,7 +359,7 @@ It is commonly used in scenarios such as scheduling tasks, handling requests, or
 Using std::queue:
 
 C++ provides the std::queue container adapter, which is built on top of a deque or list and already implements the basic queue operations. If you don’t need to implement a custom queue, you can use std::queue as follows:
-*/
+
 
 #include <iostream>
 #include <queue>
