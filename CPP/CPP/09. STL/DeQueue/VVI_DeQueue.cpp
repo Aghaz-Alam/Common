@@ -8,7 +8,6 @@
 
 using namespace std;
 
-
 // Node structure for a singly linked list
 template <typename T>
 struct Node
@@ -20,35 +19,23 @@ struct Node
     Node(const T& value) : data(value), next(nullptr) {}
 };
 
-
 template <typename T>
 class ThreadSafeQueue
 {
-private:
-
+  private:
     Node<T>* head;                  // Points to the first node
     Node<T>* tail;                  // Points to the last node
 
     mutable mutex mtx;              // Protects shared queue data
-
     condition_variable cv;          // Synchronizes producer and consumer threads
-
     size_t count;                   // Maintains the total number of nodes
-
     bool stopped;                   // Indicates whether the queue is shut down
 
-
-public:
-
+  public:
     // Constructor: Initialize an empty queue
     // Both head and tail are nullptr, count is zero,
     // and stopped is false
-    ThreadSafeQueue()
-        : head(nullptr), tail(nullptr), count(0), stopped(false)
-    {
-    }
-
-
+    ThreadSafeQueue(): head(nullptr), tail(nullptr), count(0), stopped(false){}
     // --------------------------------------------------
     // Insert element at the FRONT of the queue
     // Returns false if the queue has been shut down
